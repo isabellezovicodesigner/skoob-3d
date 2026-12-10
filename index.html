@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Minha biblioteca</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="claude:search" content="Uma biblioteca mágica em 3D, desenhada como ilustração com contorno de nanquim, para andar em primeira pessoa: nave com teto estrelado, velas flutuando, livros voando e corujas, corredores por gênero com capas do Skoob e a parede dos livros lidos. Tem lista, quero ler, conquistas, guia, retrospectiva, card para redes e trilha sonora. Projeto pessoal idealizado por Isabelle Zovico.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -95,6 +96,7 @@ body.toque .atal{display:none}
   <button class="cb" data-a="entrada">⌂ Voltar à entrada</button>
   <button class="cb" data-a="surpresa">✦ Me surpreenda<span class="atal"> (R)</span></button>
   <button class="cb" data-a="dia">☀ Livro do dia</button>
+  <button class="cb" data-a="ctrl">⚙ Controles e sensibilidade</button>
   <h6>Minha leitura</h6>
   <button class="cb so-cel" data-a="conq">★ Conquistas</button>
   <button class="cb" data-a="num">▤ Números da minha leitura</button>
@@ -134,6 +136,22 @@ body.toque .atal{display:none}
 .lst li .it{flex:1;padding:4px}
 .lst .mini{flex:none;height:34px;min-width:34px;border-radius:17px;border:1px solid var(--line);background:none;cursor:pointer;font-size:15px}
 .vazio{color:var(--mute);padding:14px 4px}
+.lst.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 14px;padding-top:6px}
+.lst.gal li{display:block;border:0;padding:0}
+.lst.gal li.vazio{grid-column:1/-1}
+.gal .it{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:inherit;position:relative}
+.gal .cp{display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#2a1a10;box-shadow:0 8px 18px rgba(0,0,0,.45);transition:transform .15s}
+.gal .it:hover .cp,.gal .it:focus-visible .cp{transform:translateY(-3px)}
+.gal .it:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
+.gal .cp img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .cp b{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:10px;font:700 13px/1.25 var(--f);color:#f6ead6}
+.gal .fita{position:absolute;top:-4px;left:12px;width:20px;height:28px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.gal .fita.rec{background:#6fa58a}
+.gal .info{display:flex;gap:6px;margin-top:8px;align-items:center}
+.gal .info span{height:28px;border-radius:14px;background:#2a1a10;border:1px solid var(--line);display:inline-flex;align-items:center;padding:0 9px;font:600 12px var(--f);white-space:nowrap}
+.gal .info .st{color:var(--gold)}
+.gal .tt{display:block;margin-top:6px;font:600 12px/1.3 var(--f);color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:520px){.lst.gal{grid-template-columns:repeat(3,1fr);gap:14px 10px}.gal .info span{height:24px;padding:0 7px;font-size:11px}}
 .ideia{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start;margin-top:6px}
 .ideia img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
 .ideia h3{margin:0 0 2px;font:700 19px var(--f)}
@@ -170,7 +188,7 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--lin
 </style>
 <div class="jan" id="jIdea" hidden><div class="caixa" role="dialog" aria-labelledby="tIdea"><div class="ctop"><h2 id="tIdea">Conheça a idealizadora</h2><button class="btn" data-fechar>Fechar</button></div>
   <p>Esta biblioteca foi montada a partir do Skoob da Isabelle. A torre mostra tudo o que ela já leu, e as estantes em volta mostram o que o próprio Skoob dela indica ler depois.</p>
-  <div class="ideia"><img src="foto-isa.jpg" alt="Foto de Isabelle Zovico" width="120" height="120" loading="lazy"><div><h3>Isabelle Zovico</h3><p class="idm">25 anos · <a href="https://www.instagram.com/euzodesigner" target="_blank" rel="noopener">@euzodesigner</a></p><p>Publicitária formada em Comunicação Social – Publicidade e Propaganda pela Universidade Paulista (UNIP). É Coordenadora de Criação na Wigoo Digital, onde atua com direção de arte, gestão criativa e processos criativos, conectando design, conteúdo, branding e performance.</p><a class="btn ouro" href="https://euzoartista.tumblr.com/links" target="_blank" rel="noopener">Meus links ↗</a></div></div>
+  <div class="ideia"><img src="foto-isa.jpg" alt="Foto de Isabelle Zovico" width="120" height="120" loading="lazy"><div><h3>Isabelle Zovico</h3><p class="idm">25 anos · <a href="https://www.instagram.com/euzodesigner" target="_blank" rel="noopener">@euzodesigner</a></p><p>Publicitária formada em Comunicação Social – Publicidade e Propaganda pela Universidade Paulista (UNIP). É Coordenadora de Criação na Wigoo Digital, onde atua com direção de arte, gestão criativa e processos criativos, conectando design, conteúdo, branding e performance.</p><a class="btn ouro" href="https://muse.ai/s/zo-links-wxo6xvdxaawixcxg/jkbZbEkKOyH7TitZCv63ggkY2hQBEoXm4aiALsjFFSQ?utm_source=jogo&amp;utm_medium=link&amp;utm_campaign=zo_links&amp;utm_content=jogo" target="_blank" rel="noopener">Meus links ↗</a></div></div>
   <p class="nota">Projeto pessoal, não oficial. Feito com base no meu Skoob: livros, notas, sinopses e capas vêm do Skoob.<br>idealizado por Isabelle Zovico (@euzodesigner)</p></div></div>
 <div class="jan" id="jQuero" hidden><div class="caixa" role="dialog" aria-labelledby="tQuero"><div class="ctop"><h2 id="tQuero">Quero ler</h2><button class="btn" data-fechar>Fechar</button></div>
   <p class="nota">Abra um livro recomendado e toque em ♡ Quero ler para separar. Fica salvo neste navegador.</p>
@@ -179,18 +197,21 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--lin
 <div class="jan" id="jLista" hidden><div class="caixa larga" role="dialog" aria-labelledby="tLista"><div class="ctop"><h2 id="tLista">Lista de livros</h2><button class="btn" data-fechar>Fechar</button></div>
   <div class="abas" id="abLista"><button data-f="todos" class="on">Todos</button><button data-f="lido">Lidos</button><button data-f="rec">Recomendados</button><button data-f="quero">Quero ler</button></div>
   <div class="linha"><select class="campo" id="ordLista" aria-label="Ordem"><option value="t">Título</option><option value="a">Autor</option><option value="n">Nota</option><option value="g">Gênero</option><option value="y">Ano de leitura</option></select><select class="campo" id="genLista" aria-label="Gênero"></select></div>
-  <p class="nota" id="nLista"></p><ul class="lst" id="lLista"></ul></div></div>
+  <div class="linha" style="justify-content:space-between;margin:4px 0"><p class="nota" id="nLista" style="margin:0"></p><div class="abas" id="vLista" style="margin:0"><button data-v="gal" class="on">▦ Galeria</button><button data-v="lst">☰ Lista</button></div></div><ul class="lst" id="lLista"></ul></div></div>
 <div class="jan" id="jConq" hidden><div class="caixa larga" role="dialog" aria-labelledby="tConq"><div class="ctop"><h2 id="tConq">Conquistas</h2><button class="btn" data-fechar>Fechar</button></div>
   <p class="nota" id="sConq"></p><div class="selos" id="gConq"></div></div></div>
 <div class="jan" id="jGuia" hidden><div class="caixa" role="dialog" aria-labelledby="tGuia"><div class="ctop"><h2 id="tGuia">Guia da biblioteca</h2><button class="btn" data-fechar>Fechar</button></div>
-  <p class="nota">Peça do seu jeito: um gênero, um tamanho, um autor ou "parecido com" um livro. O guia leva você até ele.</p>
+  <p class="nota">Peça do seu jeito: um gênero, um tamanho, um autor ou "parecido com" um livro. Depois é só escolher um da lista.</p>
   <form class="linha" id="fGuia"><input class="campo" id="qGuia" placeholder="Ex.: um curto de terror" autocomplete="off" aria-label="Pergunta para o guia"><button class="btn ouro">Perguntar</button></form>
   <div class="guiaChips" id="chGuia"></div><p class="guiaR" id="rGuia" aria-live="polite"></p><ul class="lst" id="lGuia"></ul></div></div>
 <div class="jan" id="jIr" hidden><div class="caixa" role="dialog" aria-labelledby="tIr"><div class="ctop"><h2 id="tIr">Ir para</h2><button class="btn" data-fechar>Fechar</button></div><ul class="lst" id="lIr"></ul></div></div>
 <div class="jan" id="jNum" hidden><div class="caixa larga" role="dialog" aria-labelledby="tNum"><div class="ctop"><h2 id="tNum">Números da minha leitura</h2><button class="btn" data-fechar>Fechar</button></div><div id="cNum"></div></div></div>
 <div class="jan" id="jRetro" hidden><div class="caixa" role="dialog" aria-labelledby="tRetro"><div class="ctop"><h2 id="tRetro">Retrospectiva</h2><button class="btn" data-fechar>Fechar</button></div>
   <div class="abas" id="abRetro"></div><div id="slRetro"></div><div class="pts" id="ptRetro"></div>
-  <div class="linha" style="justify-content:center"><button class="btn" id="antRetro">Anterior</button><button class="btn ouro" id="proRetro">Próximo</button></div></div></div>
+  <div class="linha" style="justify-content:center"><button class="btn" id="antRetro">Anterior</button><button class="btn ouro" id="proRetro">Próximo</button></div>
+  <h4>Compartilhar</h4><div class="abas" id="abRetroF"><button data-f="story" class="on">Story · 1080×1920</button><button data-f="post">Post · 1080×1350</button></div>
+  <div class="linha"><button class="btn ouro" id="shRetro">Compartilhar a retrospectiva</button><a class="btn" id="dlRetro" href="#" download="retrospectiva.jpg">Baixar imagem</a></div>
+  <img id="retroImg" alt="Imagem da retrospectiva do ano" hidden></div></div>
 <div class="jan" id="jComp" hidden><div class="caixa" role="dialog" aria-labelledby="tComp"><div class="ctop"><h2 id="tComp">Comparar estantes</h2><button class="btn" data-fechar>Fechar</button></div>
   <p class="nota">Compare esta biblioteca com o Skoob de outra pessoa: livros em comum e o que ela leu e eu não. O site não lê perfis sozinho; a coleta do outro perfil é feita à parte, só com autorização. Cole o link do perfil e copie o pedido.</p>
   <div class="linha"><input class="campo" id="lkComp" placeholder="https://www.skoob.com.br/pt/user/…" aria-label="Link do perfil no Skoob"><button class="btn ouro" id="cpComp">Copiar pedido</button></div>
@@ -203,9 +224,14 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--lin
 <div class="jan" id="jSala" hidden><div class="caixa" role="dialog" aria-labelledby="tSala"><div class="ctop"><h2 id="tSala">Personalizar a sala</h2><button class="btn" data-fechar>Fechar</button></div>
   <h4>Madeira</h4><div class="opc" id="oMad"></div><h4>Cor da luz</h4><div class="opc" id="oLuz"></div><h4>Tapete</h4><div class="opc" id="oTap"></div>
   <p class="nota">Fica salvo neste navegador.</p></div></div>
+<div class="jan" id="jCtrl" hidden><div class="caixa" role="dialog" aria-labelledby="tCtrl"><div class="ctop"><h2 id="tCtrl">Controles</h2><button class="btn" data-fechar>Fechar</button></div>
+  <h4>Sensibilidade do olhar</h4><div class="linha"><span class="nota" style="margin:0">devagar</span><input type="range" id="sens" min="0.5" max="3" step="0.1" style="flex:1;accent-color:var(--gold)" aria-label="Sensibilidade"><span class="nota" style="margin:0">rápido</span><b id="sensV" style="min-width:40px;text-align:right"></b></div>
+  <p class="nota">Vale para o mouse (nas bordas da tela e para cima e para baixo), para as setas e para arrastar o dedo no celular.</p>
+  <h4>Sentido do olhar</h4><div class="linha"><button class="btn" id="invX" aria-pressed="false">⇆ Inverter horizontal</button><button class="btn" id="invY" aria-pressed="false">⇅ Inverter vertical</button></div>
+  <p class="nota">Fica salvo neste navegador.</p></div></div>
 <div class="jan" id="jAjuda" hidden><div class="caixa ajuda" role="dialog" aria-labelledby="tAjuda"><div class="ctop"><h2 id="tAjuda">Como usar</h2><button class="btn" data-fechar>Fechar</button></div>
-  <h4>No computador</h4><ul><li><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>S</kbd> andam, <kbd>←</kbd><kbd>→</kbd> viram, <kbd>A</kbd><kbd>D</kbd> passo de lado, <kbd>Shift</kbd> corre</li><li>O mouse guia o olhar (nas bordas da tela você vira) e clica nas capas; a roda dá zoom</li><li><kbd>C</kbd> quero ler · <kbd>L</kbd> lista · <kbd>P</kbd> conquistas · <kbd>G</kbd> guia · <kbd>R</kbd> me surpreenda · <kbd>/</kbd> busca · <kbd>H</kbd> ajuda · <kbd>Esc</kbd> fecha</li></ul>
-  <h4>No celular</h4><ul><li>Direcional no canto para andar, arraste a tela para olhar, pince para zoom</li><li>Toque numa capa para abrir; o botão ⋯ guarda o resto do menu</li></ul>
+  <h4>No computador</h4><ul><li><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>S</kbd> andam, <kbd>←</kbd><kbd>→</kbd> viram, <kbd>A</kbd><kbd>D</kbd> passo de lado, <kbd>Shift</kbd> corre</li><li>O mouse guia o olhar (nas bordas da tela você vira) e clica nas capas; a roda dá zoom (na torre dos lidos, a roda sobe e desce)</li><li>Na torre dos lidos: <kbd>▲</kbd><kbd>▼</kbd> na tela, <kbd>PgUp</kbd><kbd>PgDn</kbd> ou a roda do mouse sobem e descem</li><li>A sensibilidade do olhar fica em ⋯ → Controles</li><li><kbd>C</kbd> quero ler · <kbd>L</kbd> lista · <kbd>P</kbd> conquistas · <kbd>G</kbd> guia · <kbd>R</kbd> me surpreenda · <kbd>/</kbd> busca · <kbd>H</kbd> ajuda · <kbd>Esc</kbd> fecha</li></ul>
+  <h4>No celular</h4><ul><li>Direcional no canto para andar, arraste a tela para olhar, pince para zoom</li><li>Na torre dos lidos, use ▲ ▼ para subir e descer; em ⋯ → Controles dá para inverter o olhar e mudar a sensibilidade</li><li>Toque numa capa para abrir; o botão ⋯ guarda o resto do menu</li></ul>
   <h4>O livro aberto</h4><ul><li>‹ › passam para o vizinho da mesma seção; ♡ separa no Quero ler</li><li>Fecha no ×, no Fechar, tocando fora ou com Esc</li></ul>
   <p class="nota">Projeto pessoal, não oficial. Feito com base no meu Skoob: livros, notas, sinopses e capas vêm do Skoob.<br>idealizado por Isabelle Zovico (@euzodesigner)</p></div></div>
 <div class="jan" id="jReset" hidden><div class="caixa" role="alertdialog" aria-labelledby="tReset"><div class="ctop"><h2 id="tReset">Resetar?</h2><button class="btn" data-fechar>Fechar</button></div>
@@ -255,8 +281,19 @@ body.leitura .canto,body.leitura .chips,body.leitura #dica,body.leitura #credito
 #trilha small{display:block;color:var(--mute);font-size:11px;margin:6px 2px 0;max-width:200px}
 #trilha.mini{padding:6px}#trilha.mini small{display:none}#trilha.mini .th b{font-size:13px;color:var(--gold)}
 #trilha.mini .th{justify-content:flex-start}
+#trilha.mini #trilhaF,#trilha.mini #trilhaF iframe{width:120px;height:68px}
+body.toque #trilha.mini #trilhaF,body.toque #trilha.mini #trilhaF iframe{width:84px;height:48px}
+#trilha{transition:opacity .3s}
+body.aberto #trilha,body.aberto #pilula{opacity:0;pointer-events:none}
 #pilula{position:fixed;z-index:9;left:14px;bottom:64px;display:none;height:40px;border-radius:20px;border:1px solid var(--gold);background:var(--card2);padding:0 14px;font:600 13px var(--f);cursor:pointer;align-items:center;gap:6px}
 #pilula.on{display:inline-flex}
+#elev{position:fixed;z-index:6;right:max(14px,env(safe-area-inset-right));bottom:max(70px,calc(env(safe-area-inset-bottom) + 50px));display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(24,15,10,.7);border:1px solid var(--line);border-radius:30px;padding:6px}
+#elev.on{display:flex}
+#elev button{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--card2);font:700 18px var(--f);cursor:pointer;touch-action:none}
+#elev button:disabled{opacity:.35}
+#elev span{font:600 11px var(--f);color:var(--mute)}
+body.aberto #elev,body.leitura #elev{display:none!important}
+#retroImg{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#0c0604;display:block;margin:8px 0}
 body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph) + 6px)}
 #carga{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a190f,#0e0805 70%);transition:opacity .8s;z-index:40;-webkit-user-select:text;user-select:text}
 #carga.fora{opacity:0;pointer-events:none}
@@ -280,6 +317,7 @@ body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph)
 <button class="btn" id="sairLeitura">Sair do modo leitura</button>
 <div id="trilha" hidden><div class="th"><b>Trilha</b><button id="trMin" aria-label="Minimizar a trilha" title="Minimizar">–</button><button id="trX" aria-label="Fechar e parar a trilha" title="Fechar e parar">✕</button></div><div id="trilhaF"></div><small>Toca pelo YouTube. Minimize para continuar ouvindo enquanto anda.</small></div>
 <button id="pilula" aria-label="Trilha">♪ Tocar a trilha?</button>
+<div id="elev" aria-label="Subir e descer a torre dos lidos"><button id="eSobe" aria-label="Subir">▲</button><span>torre</span><button id="eDesce" aria-label="Descer">▼</button></div>
 <div id="toast" role="status"></div>
 <section id="ficha" aria-live="polite">
   <div id="fichaTxt"></div>
@@ -486,7 +524,7 @@ const W2 = 1.6; // meia largura do corredor
 // livros e prateleiras
 const livros = [];        // {d, tipo, pos, n (normal), w, h, grupo, gi}
 const tabuas = [], enchimento = [], paredes = [], placas = [];
-const COL = 0.36, BH = 0.34, ROWS = [1.38, 1.86, 0.9, 0.42];
+const COL = 0.36, PLACA_MIN = 1.3, BH = 0.34, ROWS = [1.38, 1.86, 0.9, 0.42];
 function porNaParede(o, u, n, comp, linhas, comLivros) { paredes.push({ o, u, n, comp, linhas, comLivros }); }
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -494,17 +532,18 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 alas.forEach((a, ai) => {
   const s = a.lado, x0 = s * NAVE, u = v3(s, 0, 0);
   const lados = [{ z: a.zc - W2, n: v3(0, 0, 1), cur: 0.45, secs: [] }, { z: a.zc + W2, n: v3(0, 0, -1), cur: 0.45, secs: [] }];
-  a.s.forEach(sec => { const cols = Math.ceil(sec.b.length / 4), w = cols * COL + 0.3; const L = lados[0].cur <= lados[1].cur ? lados[0] : lados[1]; L.secs.push({ sec, s0: L.cur, cols }); L.cur += w; });
+  a.s.forEach(sec => { const cols = Math.ceil(sec.b.length / 4), span = Math.max(cols * COL, PLACA_MIN), w = span + 0.3; const L = lados[0].cur <= lados[1].cur ? lados[0] : lados[1]; L.secs.push({ sec, s0: L.cur, cols, span }); L.cur += w; });
   a.comp = Math.max(lados[0].cur, lados[1].cur) + 1.2;
   lados.forEach(L => {
     const o = v3(x0, 0, L.z);
-    L.secs.forEach(({ sec, s0, cols }) => {
+    L.secs.forEach(X => {
+      const { sec, s0, cols, span } = X, b0 = s0 + 0.15 + (span - cols * COL) / 2; X.b0 = b0;
       const grupo = [];
-      sec.b.forEach((d, i) => { const c = i % cols, r = Math.floor(i / cols); const p = o.clone().add(u.clone().multiplyScalar(s0 + 0.15 + (c + .5) * COL)); p.y = ROWS[r] || ROWS[3]; livros.push({ d, tipo: 'rec', ala: a.n, sec: sec.n, pos: p.add(L.n.clone().multiplyScalar(0.2)), n: L.n, grupo, gi: grupo.length, hb: BH }); grupo.push(livros.length - 1); });
-      const pc = o.clone().add(u.clone().multiplyScalar(s0 + 0.15 + cols * COL / 2)); pc.y = 2.32;
-      placas.push({ txt: sec.n, pos: pc.add(L.n.clone().multiplyScalar(0.21)), n: L.n, w: Math.max(0.95, cols * COL - 0.02), h: 0.26 });
+      sec.b.forEach((d, i) => { const c = i % cols, r = Math.floor(i / cols); const p = o.clone().add(u.clone().multiplyScalar(b0 + (c + .5) * COL)); p.y = ROWS[r] || ROWS[3]; livros.push({ d, tipo: 'rec', ala: a.n, sec: sec.n, pos: p.add(L.n.clone().multiplyScalar(0.2)), n: L.n, grupo, gi: grupo.length, hb: BH }); grupo.push(livros.length - 1); });
+      const pc = o.clone().add(u.clone().multiplyScalar(s0 + 0.15 + span / 2)); pc.y = 2.32;
+      placas.push({ txt: sec.n, pos: pc.add(L.n.clone().multiplyScalar(0.21)), n: L.n, w: span - 0.06, h: 0.26 });
     });
-    porNaParede(o, u, L.n, a.comp, 'corredor', L.secs.map(x => [x.s0 + 0.15, x.s0 + 0.15 + x.cols * COL]));
+    porNaParede(o, u, L.n, a.comp, 'corredor', L.secs.map(x => [x.b0, x.b0 + x.cols * COL]));
   });
   // fundo do corredor (janela) e placa da ala na entrada
   a.janela = { pos: v3(s * (NAVE + a.comp), 0, a.zc), n: v3(-s, 0, 0) };
@@ -781,14 +820,18 @@ const mao = new THREE.Group(); camera.add(mao);
   mao.userData.base = base; mao.position.copy(base); mao.scale.setScalar(toque ? .72 : 1);
 }
 let alcance = 0;  // 0 parado, 1 esticado
+const plataforma = new THREE.Group(); { const d = new THREE.Mesh(new THREE.CylinderGeometry(.62, .55, .08, 40), matTabua); plataforma.add(d); const aro = new THREE.Mesh(new THREE.TorusGeometry(.6, .018, 8, 48), new THREE.MeshBasicMaterial({ color: 0xe2b45f })); aro.rotation.x = Math.PI / 2; aro.position.y = .045; plataforma.add(aro); const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrilho, color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .5 })); brilho.scale.set(1.8, .5, 1); brilho.position.y = -.1; plataforma.add(brilho); plataforma.visible = false; scene.add(plataforma); }
 
 /* ================= movimento e olhar ================= */
 let SIN = null, livroAberto = null, abrindo = false;
-const est = { x: 0, z: 2, yaw: 0, pitch: -0.04, tyaw: 0, tpitch: -0.04, off: 0, toff: 0, fov: 66, tfov: 66, passo: 0, ultimoPasso: 0, lado: 0, andando: 0 };
+const CT = Object.assign({ sens: 1.5, invX: false, invY: false }, guarda.ler('ctrl', {}));
+const est = { alt: 0, talt: 0, x: 0, z: 2, yaw: 0, pitch: -0.04, tyaw: 0, tpitch: -0.04, off: 0, toff: 0, fov: 66, tfov: 66, passo: 0, ultimoPasso: 0, lado: 0, andando: 0 };
 const teclas = new Set();
 const areas = [{ x0: -NAVE + .4, x1: NAVE - .4, z0: FIM + .45, z1: 3.0 }].concat(alas.map(a => ({ x0: a.lado > 0 ? NAVE - .5 : -(NAVE + a.comp - .45), x1: a.lado > 0 ? NAVE + a.comp - .45 : -(NAVE - .5), z0: a.zc - W2 + .42, z1: a.zc + W2 - .42 })));
 const dentro = (x, z) => areas.some(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
-function mover(dx, dz) { const nx = est.x + dx, nz = est.z + dz; if (dentro(nx, nz)) { est.x = nx; est.z = nz; return 1; } if (dentro(nx, est.z)) { est.x = nx; return 1; } if (dentro(est.x, nz)) { est.z = nz; return 1; } return 0; }
+const ZTORRE = FIM + 1.7, ALT_MIN = () => -(rowsLidos - 1) * ROWL;
+function naTorre() { return est.z < ZTORRE && entrou; }
+function mover(dx, dz) { if (est.alt < -0.08 && est.z + dz > est.z) { est.talt = 0; return 0; } const nx = est.x + dx, nz = est.z + dz; if (est.alt < -0.08 && nz >= ZTORRE) return 0; if (dentro(nx, nz)) { est.x = nx; est.z = nz; return 1; } if (dentro(nx, est.z)) { est.x = nx; return 1; } if (dentro(est.x, nz)) { est.z = nz; return 1; } return 0; }
 function tamanho() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); tamTinta(); camera.aspect = w / h; est.base = w < 600 ? 72 : 66; if (!est.mexeuFov) est.tfov = est.base; camera.updateProjectionMatrix(); if (mao.userData.base) { const b = mao.userData.base; b.x = Math.min(toque ? .17 : .24, 0.5 * Math.abs(b.z) * Math.tan(est.base * Math.PI / 360) * camera.aspect); } if (livroAberto) setTimeout(posX, 50); }
 addEventListener('resize', tamanho); tamanho();
 
@@ -797,7 +840,10 @@ let mouse = { x: .5, y: .5, dentro: false };
 cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse = { x: e.clientX / innerWidth, y: e.clientY / innerHeight, dentro: true }; pairar(e.clientX, e.clientY); });
 cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { mouse.dentro = false; pairar(-1, -1); } });
 cv.addEventListener('click', e => { if (toque || janelaAberta()) return; somIniciar(); if (livroAberto) return cliqueAberto(e.clientX, e.clientY); tocarEm(e.clientX, e.clientY); });
-cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY * 0.03); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (naTorre() && !livroAberto && !janAtual) { subir(-e.deltaY * 0.004); return; } zoom(e.deltaY * 0.03); }, { passive: false });
+function subir(d) { est.talt = Math.max(ALT_MIN(), Math.min(0, est.talt + d)); $('#dica').classList.add('some'); }
+const elev = { v: 0 };
+[['#eSobe', 1], ['#eDesce', -1]].forEach(([id, v]) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); somIniciar(); elev.v = v; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); const fim = () => { elev.v = 0; }; b.addEventListener('pointerup', fim); b.addEventListener('pointercancel', fim); b.addEventListener('lostpointercapture', fim); });
 function zoom(d) { est.mexeuFov = true; est.tfov = Math.max(30, Math.min(80, est.tfov + d)); }
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; teclas.delete(k); if (k === 'Shift') teclas.delete('Shift'); });
 addEventListener('blur', () => teclas.clear());
@@ -814,7 +860,7 @@ cv.addEventListener('pointermove', e => {
   const p = olhar.get(e.pointerId); if (!p) return;
   if (olhar.size === 2) { const [a, b] = [...olhar.values()]; const d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const d1 = Math.hypot(a.x - b.x, a.y - b.y); zoom((d0 - d1) * 0.1); return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (livroAberto) return;
-  const k = 0.005 * est.fov / 66; est.tyaw += dx * k; est.tpitch = Math.max(-1.1, Math.min(1.1, est.tpitch + dy * k)); $('#dica').classList.add('some');
+  const k = 0.0042 * CT.sens * est.fov / 66; est.tyaw += dx * k * (CT.invX ? -1 : 1); est.tpitch = Math.max(-1.2, Math.min(1.2, est.tpitch + dy * k * (CT.invY ? -1 : 1))); $('#dica').classList.add('some');
 });
 const olharFim = e => { const p = olhar.get(e.pointerId); olhar.delete(e.pointerId); if (!p || e.type === 'pointercancel') return; if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 9 && performance.now() - p.t < 450 && !janelaAberta()) { somIniciar(); if (livroAberto) cliqueAberto(e.clientX, e.clientY); else tocarEm(e.clientX, e.clientY); } };
 cv.addEventListener('pointerup', olharFim); cv.addEventListener('pointercancel', olharFim);
@@ -959,7 +1005,8 @@ async function navegar(dir) {
   const ni = L.gi + dir; if (ni < 0 || ni >= L.grupo.length) return;
   const N = livros[L.grupo[ni]]; abrindo = true; sons.folhear(2);
   const A = L.aberto; const [sin, img] = await Promise.all([fichaDe(N), imgDe(N)]);
-  tween(260, t => { A.g.rotation.z = Math.sin(t * Math.PI) * 0.04 * dir; A.tampa.rotation.y = -Math.PI * (1 - Math.sin(t * Math.PI) * 0.35); }, () => {
+  const qz = new THREE.Quaternion(), eixoZ = v3(0, 0, 1);
+  tween(260, t => { A.g.quaternion.copy(A.qa).multiply(qz.setFromAxisAngle(eixoZ, Math.sin(t * Math.PI) * 0.04 * dir)); A.tampa.rotation.y = -Math.PI * (1 - Math.sin(t * Math.PI) * 0.35); }, () => {
     A.pe.map.dispose(); A.pd.map.dispose(); A.pe.map = texDe(paginaEsq(N, img)); A.pd.map = texDe(paginaDir(N, sin)); A.pe.needsUpdate = A.pd.needsUpdate = true;
     const tex = (N.tex && N.tex !== 1) ? N.tex : (img ? (() => { const t = new THREE.Texture(img); t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; return t; })() : texDe(capaDesenhada(N.d)));
     A.capaM.map = A.capaM.emissiveMap = tex; A.capaM.needsUpdate = true;
@@ -976,13 +1023,16 @@ $('#ant').onclick = () => navegar(-1); $('#prox').onclick = () => navegar(1);
 function irPara(x, z, yaw, pitch, depois) {
   if (livroAberto) fecharLivro(true);
   sons.vento(); $('#cortina').classList.add('on');
-  setTimeout(() => { est.x = x; est.z = z; est.yaw = est.tyaw = yaw; est.pitch = est.tpitch = pitch || -0.04; est.off = est.toff = 0; est.mexeuFov = false; est.tfov = est.fov = est.base; camera.fov = est.fov; camera.updateProjectionMatrix(); $('#cortina').classList.remove('on'); depois && depois(); }, reduz ? 10 : 380);
+  setTimeout(() => { est.alt = est.talt = (irPara.alt || 0); irPara.alt = 0; est.x = x; est.z = z; est.yaw = est.tyaw = yaw; est.pitch = est.tpitch = pitch || -0.04; est.off = est.toff = 0; est.mexeuFov = false; est.tfov = est.fov = est.base; camera.fov = est.fov; camera.updateProjectionMatrix(); $('#cortina').classList.remove('on'); depois && depois(); }, reduz ? 10 : 380);
 }
 const destaque = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrilho, color: 0xffd27a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
 destaque.scale.set(.8, 1, 1); scene.add(destaque); let destT = 0;
 function irParaLivro(L, abrir) {
-  const p = L.tipo === 'lido' ? v3(Math.max(-2, Math.min(2, L.pos.x)), 0, FIM + 1.0) : L.pos.clone().add(L.n.clone().multiplyScalar(1.15)).setY(0);
-  const dx = L.pos.x - p.x, dz = L.pos.z - p.z, yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(L.pos.y - EYE, Math.hypot(dx, dz));
+  const lido = L.tipo === 'lido', alt = lido ? Math.max(ALT_MIN(), Math.min(0, L.pos.y - EYE)) : 0;
+  const p = lido ? v3(Math.max(-2, Math.min(2, L.pos.x)), 0, FIM + 1.0) : L.pos.clone().add(L.n.clone().multiplyScalar(1.15)).setY(0);
+  const pz = lido && alt < -0.05 ? FIM - 0.1 : p.z;
+  const dx = L.pos.x - p.x, dz = L.pos.z - pz, yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(L.pos.y - EYE - alt, Math.hypot(dx, dz));
+  irPara.alt = alt;
   irPara(p.x, p.z, yaw, pitch, () => { destaque.position.copy(L.pos).add(L.n.clone().multiplyScalar(-0.05)); destT = performance.now(); if (abrir) setTimeout(() => abrirLivro(L), 650); });
 }
 const destinos = [{ n: 'Entrada', s: 'onde a biblioteca começa', f: () => irPara(0, 2, 0) }, { n: 'Meus lidos', s: `${D.lidos.length} livros, o mais recente no centro`, f: () => irPara(0, FIM + 1.3, 0, 0.02) }]
@@ -1001,7 +1051,7 @@ function abrirJan(id) {
 }
 function fecharJan(silencio) { if (!janAtual) return; janAtual.hidden = true; janAtual = null; if (!silencio) sons.janela(false); }
 $$('.jan').forEach(j => { j.addEventListener('click', e => { if (e.target === j || e.target.closest('[data-fechar]')) fecharJan(); }); });
-document.addEventListener('click', e => { const b = e.target.closest('.it[data-i]'); if (!b) return; const L = livros[+b.dataset.i]; fecharJan(true); $('#res').innerHTML = ''; $('#q').value = ''; irParaLivro(L, !!b.closest('#lQuero, #lGuia')); });
+document.addEventListener('click', e => { const b = e.target.closest('.it[data-i]'); if (!b) return; const L = livros[+b.dataset.i]; fecharJan(true); $('#res').innerHTML = ''; $('#q').value = ''; irParaLivro(L, !!b.closest('#lQuero, #lGuia, .gal')); });
 
 /* ---------- bandeja ⋯ ---------- */
 function fecharMenus() { fecharBandeja(); $('#res').innerHTML = ''; }
@@ -1016,11 +1066,15 @@ const acoes = {
   trilha: () => { fecharBandeja(); if (Trilha.tocando) trilhaParar(); else { somIniciar(); trilhaLigar(); } },
   musica: () => { somIniciar(); if (Trilha.tocando) { trilhaParar(); Som.musica = true; } else Som.musica = !Som.musica; guarda.por('musica', Som.musica); aplicarMusica(); },
   sons: () => { somIniciar(); Som.on = !Som.on; guarda.por('som', Som.on); aplicarSons(); sons.clique(); },
-  ajuda: () => abrirJan('jAjuda'), reset: () => abrirJan('jReset'),
+  ajuda: () => abrirJan('jAjuda'), reset: () => abrirJan('jReset'), ctrl: () => abrirCtrl(),
 };
 $('#bandeja').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) acoes[b.dataset.a](); });
 $('#lIr').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; fecharJan(true); destinos[+b.dataset.d].f(); });
 $('#bIdea').onclick = () => abrirJan('jIdea');
+function abrirCtrl() { $('#sens').value = CT.sens; $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; $('#invX').setAttribute('aria-pressed', String(CT.invX)); $('#invY').setAttribute('aria-pressed', String(CT.invY)); $('#invX').classList.toggle('ouro', CT.invX); $('#invY').classList.toggle('ouro', CT.invY); if (janAtual !== $('#jCtrl')) abrirJan('jCtrl'); }
+$('#sens').addEventListener('input', e => { CT.sens = +e.target.value; guarda.por('ctrl', CT); $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; });
+$('#invX').onclick = () => { CT.invX = !CT.invX; guarda.por('ctrl', CT); sons.clique(); abrirCtrl(); };
+$('#invY').onclick = () => { CT.invY = !CT.invY; guarda.por('ctrl', CT); sons.clique(); abrirCtrl(); };
 $('#bQuero').onclick = () => abrirQuero();
 $('#bLista').onclick = () => abrirLista();
 $('#bConq').onclick = () => abrirConq();
@@ -1053,6 +1107,16 @@ let filtroLista = 'todos';
 $('#abLista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filtroLista = b.dataset.f; $$('#abLista button').forEach(x => x.classList.toggle('on', x === b)); desenharLista(); });
 $('#ordLista').onchange = desenharLista; $('#genLista').onchange = desenharLista;
 function abrirLista() { desenharLista(); abrirJan('jLista'); }
+let vistaLista = guarda.ler('vista', 'gal');
+$$('#vLista button').forEach(b => b.classList.toggle('on', b.dataset.v === vistaLista));
+$('#vLista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vistaLista = b.dataset.v; guarda.por('vista', vistaLista); $$('#vLista button').forEach(x => x.classList.toggle('on', x === b)); sons.clique(); desenharLista(); });
+const obsCapa = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const im = en.target; obsCapa.unobserve(im); const src = capaSrc(im.dataset.e); if (src) im.src = src; }), { root: null, rootMargin: '300px' }) : null;
+function desenharGaleria(ls) {
+  const ul = $('#lLista'); ul.classList.add('gal');
+  ul.innerHTML = ls.length ? ls.map(L => { const d = L.d, tem = !!CAPAS[d.e], nota = L.tipo === 'lido' ? d.r : d.m;
+    return `<li><button class="it" data-i="${livros.indexOf(L)}" title="${esc(d.t)} · ${esc(d.a)}"><i class="fita${L.tipo === 'rec' ? ' rec' : ''}" title="${L.tipo === 'lido' ? 'Lido' : 'Recomendado'}"></i><span class="cp" style="background:${esc(d.c || '#2a1a10')}">${tem ? `<img data-e="${esc(d.e)}" alt="${esc(d.t)}">` : `<b>${esc(d.t)}</b>`}</span><span class="info"><span>${L.tipo === 'lido' ? 'Lido' : 'Rec.'}</span>${nota ? `<span class="st">★ ${String(nota).replace('.', ',')}</span>` : ''}${Quero.tem(d.e) ? '<span>♡</span>' : ''}</span><span class="tt">${esc(d.t)}</span></button></li>`; }).join('') : '<li class="vazio">Nada aqui com esse filtro.</li>';
+  ul.querySelectorAll('img[data-e]').forEach(im => { if (obsCapa) obsCapa.observe(im); else im.src = capaSrc(im.dataset.e); });
+}
 function desenharLista() {
   const o = $('#ordLista').value, g = $('#genLista').value;
   let ls = livros.filter(L => filtroLista === 'todos' || (filtroLista === 'quero' ? Quero.tem(L.d.e) : L.tipo === filtroLista)).filter(L => !g || (L.d.g || []).includes(g));
@@ -1060,6 +1124,8 @@ function desenharLista() {
   const cmp = { t: (a, b) => a.d.t.localeCompare(b.d.t, 'pt'), a: (a, b) => a.d.a.localeCompare(b.d.a, 'pt') || a.d.t.localeCompare(b.d.t, 'pt'), n: (a, b) => nt(b) - nt(a), g: (a, b) => ((a.d.g || [])[0] || 'zz').localeCompare((b.d.g || [])[0] || 'zz', 'pt'), y: (a, b) => anoDe(b) - anoDe(a) || (b.d.f || '').localeCompare(a.d.f || '') }[o];
   ls.sort(cmp);
   $('#nLista').textContent = `${ls.length} livro${ls.length === 1 ? '' : 's'}` + (o === 'n' ? ' · nos lidos vale a sua nota; nos recomendados, a média do Skoob' : '');
+  if (vistaLista === 'gal') return desenharGaleria(ls);
+  $('#lLista').classList.remove('gal');
   $('#lLista').innerHTML = ls.length ? ls.map(L => `<li>${itemHTML(L, [L.tipo === 'lido' ? (L.d.r ? '★ ' + String(L.d.r).replace('.', ',') : 'sem nota') : '★ ' + String(L.d.m || '–').replace('.', ','), anoDe(L) || '', (L.d.g || [])[0] || ''].filter(Boolean).join(' · '))}</li>`).join('') : '<li class="vazio">Nada aqui com esse filtro.</li>';
 }
 
@@ -1136,7 +1202,7 @@ function abrirRetro() {
 function mostrarRetro(ano, i) {
   if (ano !== retro.ano) retro = { ano, i: 0, sl: slidesDe(ano) };
   retro.i = Math.max(0, Math.min(retro.sl.length - 1, i));
-  $$('#abRetro button').forEach(b => b.classList.toggle('on', b.dataset.a === ano));
+  $$('#abRetro button').forEach(b => b.classList.toggle('on', b.dataset.a === ano)); if (i === 0) $('#retroImg').hidden = true;
   $('#slRetro').innerHTML = retro.sl[retro.i] || '<p class="vazio">Sem leituras com data neste ano.</p>';
   $('#ptRetro').innerHTML = retro.sl.map((_, k) => `<i class="${k === retro.i ? 'on' : ''}"></i>`).join('');
   $('#antRetro').disabled = retro.i === 0; $('#proRetro').disabled = retro.i >= retro.sl.length - 1;
@@ -1144,6 +1210,91 @@ function mostrarRetro(ano, i) {
 $('#abRetro').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sons.folhear(1); mostrarRetro(b.dataset.a, 0); } });
 $('#antRetro').onclick = () => { sons.folhear(1); mostrarRetro(retro.ano, retro.i - 1); };
 $('#proRetro').onclick = () => { sons.folhear(1); mostrarRetro(retro.ano, retro.i + 1); };
+let retroFmt = 'story';
+$('#abRetroF').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; retroFmt = b.dataset.f; $$('#abRetroF button').forEach(x => x.classList.toggle('on', x === b)); sons.clique(); });
+function imgCapa(d) { return new Promise(r => { if (!CAPAS[d.e]) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'data:image/webp;base64,' + CAPAS[d.e]; }); }
+/* criativos: grid seguro do story = 250 px em cima e embaixo, 64 px nas laterais */
+const SEG = { t: 250, b: 250, l: 64, r: 64 };
+let LOGO = undefined;
+function logoImg() { if (LOGO !== undefined) return Promise.resolve(LOGO); return new Promise(r => { const tenta = fs => { if (!fs.length) { LOGO = null; return r(null); } const im = new Image(); im.onload = () => { LOGO = im; r(im); }; im.onerror = () => tenta(fs.slice(1)); im.src = fs[0]; }; tenta(['logo-euzodesigner.svg', 'logo-euzodesigner.png']); }); }
+async function desenharLogo(x, cx, y, alt) {   // y = topo do logo
+  const im = await logoImg();
+  if (im) { const w = alt * im.width / im.height; x.drawImage(im, cx - w / 2, y, w, alt); return; }
+  x.save(); x.textAlign = 'center'; x.textBaseline = 'top'; x.fillStyle = '#f0cf86'; x.font = `700 ${Math.round(alt * .62)}px ${FONT}`; x.fillText('@euzodesigner', cx, y + alt * .16); x.restore();
+}
+function fundoCriativo(x, W, H) {
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1a10'); g.addColorStop(1, '#120a06'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const r = x.createRadialGradient(W / 2, H * .38, 40, W / 2, H * .38, W * .9); r.addColorStop(0, 'rgba(226,180,95,.16)'); r.addColorStop(1, 'rgba(226,180,95,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(217,169,86,.7)'; x.lineWidth = 3; x.strokeRect(28, 28, W - 56, H - 56);
+}
+function cortar(x, t, max) { if (x.measureText(t).width <= max) return t; while (t.length > 4 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t.trim() + '…'; }
+function caixa(x, X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); }
+function capasEm(x, imgs, dados, X0, Y0, cols, cw, ch, gx, gy, prat) {
+  imgs.forEach((im, i) => { const r = Math.floor(i / cols), k = i % cols, X = X0 + k * (cw + gx), Y = Y0 + r * (ch + gy); x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 18; x.shadowOffsetY = 8; if (im) x.drawImage(im, X, Y, cw, ch); else { x.fillStyle = dados[i].c || '#5a3a26'; x.fillRect(X, Y, cw, ch); } x.restore(); });
+  if (prat) { const nr = Math.ceil(imgs.length / cols), larg = cols * cw + (cols - 1) * gx; for (let r = 0; r < nr; r++) { x.fillStyle = '#7a4b2e'; x.fillRect(X0 - 18, Y0 + r * (ch + gy) + ch, larg + 36, 10); } }
+}
+async function retroStory(ano, l) {
+  const W = 1080, H = 1920, [c, x] = tela(W, H), L = SEG.l, R = W - SEG.r, CW = R - L, cx = W / 2;
+  fundoCriativo(x, W, H); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  const pag = l.reduce((a, d) => a + (d.p || 0), 0), mes = {}, aut = {}, gen = {};
+  l.forEach(d => { const m = +d.f.slice(5, 7); mes[m] = (mes[m] || 0) + 1; aut[d.a.trim()] = (aut[d.a.trim()] || 0) + 1; (d.g || []).forEach(g => gen[g] = (gen[g] || 0) + 1); });
+  const mm = top(mes, 1)[0], ta = top(aut, 1)[0], tg = top(gen, 1)[0], cinco = l.filter(d => d.r === 5), longo = l.slice().sort((a, b) => (b.p || 0) - (a.p || 0))[0];
+  // 250–314: logo
+  await desenharLogo(x, cx, SEG.t, 72);
+  // título e ano
+  x.fillStyle = '#e2b45f'; x.font = `700 30px ${FONT}`; if ('letterSpacing' in x) x.letterSpacing = '6px'; x.fillText('MINHA RETROSPECTIVA', cx, 374); if ('letterSpacing' in x) x.letterSpacing = '0px';
+  x.fillStyle = '#f6ead6'; x.font = `700 140px ${FONT}`; x.fillText(ano, cx, 500);
+  // 4 números
+  const nums = [[l.length, l.length > 1 ? 'livros' : 'livro'], [fmtN(pag), 'páginas'], [cinco.length, '5 estrelas'], [mm ? MESES[mm[0] - 1].slice(0, 3) : '–', 'mês top']];
+  const tw = (CW - 3 * 16) / 4; nums.forEach(([v, r], i) => { const X = L + i * (tw + 16); x.fillStyle = 'rgba(42,26,16,.85)'; caixa(x, X, 540, tw, 128, 22); x.fill(); x.strokeStyle = 'rgba(217,169,86,.45)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#f0cf86'; x.font = `700 ${String(v).length > 5 ? 42 : 52}px ${FONT}`; x.fillText(String(v), X + tw / 2, 610); x.fillStyle = '#cdb79a'; x.font = `400 24px ${FONT}`; x.fillText(r, X + tw / 2, 648); });
+  // capas: 2 fileiras de 5 (5 estrelas primeiro)
+  const lista = cinco.concat(l.filter(d => d.r !== 5)).slice(0, 10), cols = 5, gx = 28, cw = 150, ch = 225, X0 = (W - (cols * cw + (cols - 1) * gx)) / 2;
+  capasEm(x, await Promise.all(lista.map(imgCapa)), lista, X0, 706, cols, cw, ch, gx, 30, 1);
+  const yb = 706 + Math.ceil(lista.length / cols) * (ch + 30) + 26;
+  // destaques em caixa
+  const linhas = []; if (ta) linhas.push(['Quem eu mais li', `${ta[0]} · ${ta[1]} livro${ta[1] > 1 ? 's' : ''}`]); if (tg) linhas.push(['O gênero do ano', tg[0]]); if (longo && longo.p) linhas.push(['O mais longo', `${longo.t} · ${fmtN(longo.p)} págs.`]);
+  const fimDest = H - SEG.b - 100, hl = Math.min(104, (fimDest - yb - 36) / Math.max(1, linhas.length));
+  x.fillStyle = 'rgba(42,26,16,.85)'; caixa(x, L, yb, CW, linhas.length * hl + 36, 26); x.fill(); x.strokeStyle = 'rgba(217,169,86,.45)'; x.lineWidth = 2; x.stroke();
+  linhas.forEach(([a, b], i) => { const y = yb + 18 + i * hl; x.fillStyle = '#cdb79a'; x.font = `400 24px ${FONT}`; x.fillText(a, cx, y + hl / 2 - 8); x.fillStyle = '#f6ead6'; x.font = `700 36px ${FONT}`; x.fillText(cortar(x, b, CW - 80), cx, y + hl / 2 + 34); });
+  // rodapé até 1670
+  x.fillStyle = '#cdb79a'; x.font = `400 26px ${FONT}`; x.fillText('isabellezovicodesigner.github.io/skoob-3d', cx, H - SEG.b - 50);
+  x.fillStyle = '#e2b45f'; x.font = `600 28px ${FONT}`; x.fillText('idealizado por Isabelle Zovico (@euzodesigner)', cx, H - SEG.b - 6);
+  return c.toDataURL('image/jpeg', 0.9);
+}
+async function retroImagem() {
+  const ano = retro.ano, l = D.lidos.filter(x => x.f && x.f.startsWith(ano)); if (!l.length) return null;
+  if (retroFmt === 'story') return retroStory(ano, l);
+  const story = false, W = 1080, H = 1350, [c, x] = tela(W, H);
+  const pag = l.reduce((a, d) => a + (d.p || 0), 0), mes = {}, aut = {}, gen = {};
+  l.forEach(d => { const m = +d.f.slice(5, 7); mes[m] = (mes[m] || 0) + 1; aut[d.a.trim()] = (aut[d.a.trim()] || 0) + 1; (d.g || []).forEach(g => gen[g] = (gen[g] || 0) + 1); });
+  const mm = top(mes, 1)[0], ta = top(aut, 1)[0], tg = top(gen, 1)[0], cinco = l.filter(d => d.r === 5), longo = l.slice().sort((a, b) => (b.p || 0) - (a.p || 0))[0];
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1a10'); g.addColorStop(1, '#120a06'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#d9a956'; x.lineWidth = 6; x.strokeRect(34, 34, W - 68, H - 68); x.lineWidth = 2; x.strokeRect(50, 50, W - 100, H - 100);
+  x.textAlign = 'center'; await desenharLogo(x, W / 2, 62, 48); let y = story ? 190 : 172;
+  x.fillStyle = '#e2b45f'; x.font = `600 40px ${FONT}`; x.fillText('Minha retrospectiva', W / 2, y); y += story ? 150 : 120;
+  x.fillStyle = '#f6ead6'; x.font = `700 ${story ? 150 : 120}px ${FONT}`; x.fillText(ano, W / 2, y); y += story ? 90 : 70;
+  x.fillStyle = '#f0cf86'; x.font = `700 46px ${FONT}`; x.fillText(`${l.length} livro${l.length > 1 ? 's' : ''} · ${fmtN(pag)} páginas`, W / 2, y); y += story ? 60 : 44;
+  // capas do ano
+  const destaque = (cinco.length ? cinco : []).concat(l.filter(d => d.r !== 5)), cols = 5, rows = story ? 2 : 1, cw = 150, ch = 225, gx = 26, x0 = (W - (cols * cw + (cols - 1) * gx)) / 2;
+  const imgs = await Promise.all(destaque.slice(0, cols * rows).map(imgCapa));
+  imgs.forEach((im, i) => { const r = Math.floor(i / cols), k = i % cols, X = x0 + k * (cw + gx), Y = y + r * (ch + 34); x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 16; x.shadowOffsetY = 6; if (im) x.drawImage(im, X, Y, cw, ch); else { x.fillStyle = destaque[i].c || '#5a3a26'; x.fillRect(X, Y, cw, ch); } x.restore(); });
+  const nr = Math.ceil(imgs.length / cols); for (let r = 0; r < nr; r++) { x.fillStyle = '#7a4b2e'; x.fillRect(x0 - 24, y + r * (ch + 34) + ch, cols * cw + (cols - 1) * gx + 48, 12); }
+  y += nr * (ch + 34) + (story ? 80 : 56);
+  const linhas = [];
+  if (mm) linhas.push(['O mês em que mais li', `${MESES[mm[0] - 1]} · ${mm[1]} livro${mm[1] > 1 ? 's' : ''}`]);
+  if (cinco.length) linhas.push(['Minhas 5 estrelas', `${cinco.length} livro${cinco.length > 1 ? 's' : ''}`]);
+  if (ta) linhas.push(['Quem eu mais li', ta[0]]);
+  if (tg) linhas.push(['O gênero do ano', tg[0]]);
+  if (longo && longo.p) linhas.push(['O mais longo', `${longo.t} · ${fmtN(longo.p)} págs.`]);
+  const passo = story ? 118 : 92;
+  linhas.slice(0, story ? 5 : 4).forEach(([a, b]) => { x.fillStyle = '#cdb79a'; x.font = `400 ${story ? 32 : 28}px ${FONT}`; x.fillText(a, W / 2, y); x.fillStyle = '#f6ead6'; x.font = `700 ${story ? 44 : 38}px ${FONT}`; let t = b; while (x.measureText(t).width > W - 180 && t.length > 8) t = t.slice(0, -2); if (t !== b) t = t.trim() + '…'; x.fillText(t, W / 2, y + (story ? 54 : 46)); y += passo; });
+  x.fillStyle = '#cdb79a'; x.font = `400 28px ${FONT}`; x.fillText('isabellezovicodesigner.github.io/skoob-3d', W / 2, H - 124);
+  x.fillStyle = '#e2b45f'; x.font = `600 30px ${FONT}`; x.fillText('idealizado por Isabelle Zovico (@euzodesigner)', W / 2, H - 78);
+  return c.toDataURL('image/jpeg', 0.9);
+}
+async function retroPronta() { const url = await retroImagem(); if (!url) { toast('Sem leituras com data neste ano'); return null; } const nome = `retrospectiva-${retro.ano}-${retroFmt}.jpg`; $('#retroImg').src = url; $('#retroImg').hidden = false; $('#dlRetro').href = url; $('#dlRetro').download = nome; return { url, nome }; }
+$('#shRetro').onclick = async () => { sons.clique(); const r = await retroPronta(); if (!r) return; try { const b = await (await fetch(r.url)).blob(), f = new File([b], r.nome, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: `Minha retrospectiva ${retro.ano}` }); else { const a = document.createElement('a'); a.href = r.url; a.download = r.nome; a.click(); toast('Imagem baixada'); } } catch (e) {} };
+$('#dlRetro').addEventListener('click', async e => { e.preventDefault(); sons.clique(); const r = await retroPronta(); if (!r) return; const a = document.createElement('a'); a.href = r.url; a.download = r.nome; a.click(); toast('Imagem baixada'); });
 
 /* ---------- Comparar estantes ---------- */
 function abrirComp() {
@@ -1157,12 +1308,35 @@ function abrirComp() {
 let cardFmt = 'post';
 $('#abCard').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cardFmt = b.dataset.f; $$('#abCard button').forEach(x => x.classList.toggle('on', x === b)); gerarCard(); });
 function abrirCard() { abrirJan('jCard'); gerarCard(); $('#nCard').style.display = toque ? '' : 'none'; }
+async function cardStory() {
+  const W = 1080, H = 1920, [c, x] = tela(W, H), L = SEG.l, R = W - SEG.r, CW = R - L, cx = W / 2;
+  fundoCriativo(x, W, H); x.textAlign = 'center';
+  await desenharLogo(x, cx, SEG.t, 72);
+  x.fillStyle = '#f6ead6'; x.font = `700 76px ${FONT}`; x.fillText('Minha biblioteca', cx, 404);
+  x.fillStyle = '#e2b45f'; x.font = `600 34px ${FONT}`; x.fillText(`${ST.n} livros lidos · ${fmtN(ST.pag)} páginas`, cx, 456);
+  const cols = 5, rows = 3, gx = 28, cw = 150, ch = 225, gy = 30, ls = D.lidos.slice(0, cols * rows);
+  capasEm(x, await Promise.all(ls.map(imgCapa)), ls, (W - (cols * cw + (cols - 1) * gx)) / 2, 500, cols, cw, ch, gx, gy, 1);
+  let y = 500 + rows * (ch + gy) + 26; const ta = top(ST.aut, 2);
+  const linhas = [`${ST.cinco} livros com 5 estrelas`, `Mais lidos: ${ta.map(t => t[0]).join(' e ')}`, `Último lido: ${D.lidos[0].t}`, `${nRec} recomendados esperando nas estantes`];
+  const hb = H - SEG.b - 100 - y; x.fillStyle = 'rgba(42,26,16,.85)'; caixa(x, L, y, CW, hb, 26); x.fill(); x.strokeStyle = 'rgba(217,169,86,.45)'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#f0cf86'; x.font = `700 32px ${FONT}`; x.fillText('Destaques', cx, y + 52);
+  const passo = (hb - 80) / linhas.length; x.font = `400 29px ${FONT}`; x.fillStyle = '#f6ead6';
+  linhas.forEach((t, i) => x.fillText(cortar(x, t, CW - 80), cx, y + 72 + i * passo + passo / 2 + 10));
+  x.fillStyle = '#cdb79a'; x.font = `400 26px ${FONT}`; x.fillText('isabellezovicodesigner.github.io/skoob-3d', cx, H - SEG.b - 50);
+  x.fillStyle = '#e2b45f'; x.font = `600 28px ${FONT}`; x.fillText('idealizado por Isabelle Zovico (@euzodesigner)', cx, H - SEG.b - 6);
+  cardPronto(c);
+}
+function cardPronto(c) {
+  const url = c.toDataURL('image/jpeg', 0.9); $('#cardImg').src = url; $('#dlCard').href = url; $('#dlCard').download = `minha-biblioteca-${cardFmt}.jpg`;
+  $('#shCard').onclick = async () => { try { const b = await (await fetch(url)).blob(), f = new File([b], `minha-biblioteca-${cardFmt}.jpg`, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Minha biblioteca' }); else toast('Use o botão Baixar neste navegador'); } catch (e) {} };
+}
 async function gerarCard() {
-  const W = 1080, H = cardFmt === 'post' ? 1350 : 1920, [c, x] = tela(W, H);
+  if (cardFmt === 'story') return cardStory();
+  const W = 1080, H = 1350, [c, x] = tela(W, H);
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1a10'); g.addColorStop(1, '#120a06'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.strokeStyle = '#d9a956'; x.lineWidth = 6; x.strokeRect(34, 34, W - 68, H - 68); x.lineWidth = 2; x.strokeRect(50, 50, W - 100, H - 100);
-  x.fillStyle = '#f6ead6'; x.textAlign = 'center'; x.font = `700 84px ${FONT}`; x.fillText('Minha biblioteca', W / 2, 180);
-  x.fillStyle = '#e2b45f'; x.font = `600 40px ${FONT}`; x.fillText(`${ST.n} livros lidos · ${fmtN(ST.pag)} páginas`, W / 2, 245);
+  await desenharLogo(x, W / 2, 62, 48); x.fillStyle = '#f6ead6'; x.textAlign = 'center'; x.font = `700 80px ${FONT}`; x.fillText('Minha biblioteca', W / 2, 190);
+  x.fillStyle = '#e2b45f'; x.font = `600 38px ${FONT}`; x.fillText(`${ST.n} livros lidos · ${fmtN(ST.pag)} páginas`, W / 2, 250);
   const cols = 6, rows = cardFmt === 'post' ? 3 : 5, cw = cardFmt === 'post' ? 120 : 138, ch = cardFmt === 'post' ? 180 : 207, gx = cardFmt === 'post' ? 26 : 20, gy = cardFmt === 'post' ? 28 : 34, x0 = (W - (cols * cw + (cols - 1) * gx)) / 2, y0 = 310;
   const imgs = await Promise.all(D.lidos.slice(0, cols * rows).map(d => new Promise(r => { if (!CAPAS[d.e]) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'data:image/webp;base64,' + CAPAS[d.e]; })));
   for (let r = 0; r < rows; r++) { x.fillStyle = '#7a4b2e'; x.fillRect(x0 - 24, y0 + r * (ch + gy) + ch, cols * cw + (cols - 1) * gx + 48, 12); }
@@ -1243,10 +1417,9 @@ function guiar(txt) {
   if (!gm.length && !alvo && !autor && !curto && !longo && !bem) { $('#rGuia').textContent = 'Não entendi bem. Tente um gênero, um tamanho, um autor ou "parecido com" um livro.'; $('#lGuia').innerHTML = ''; return; }
   if (par && !alvo) { $('#rGuia').textContent = `Não achei "${par[1]}" na biblioteca. Confira o título e tente de novo.`; $('#lGuia').innerHTML = ''; return; }
   if (!ls.length) { $('#rGuia').textContent = 'Nada bate com tudo isso. Tente tirar um dos pedidos.'; $('#lGuia').innerHTML = ''; return; }
-  const L = ls[0]; sons.magia(true);
-  $('#rGuia').innerHTML = `Achei ${ls.length} livro${ls.length > 1 ? 's' : ''}${motivo.length ? ' ' + esc(motivo.join(', ')) : ''}${bem ? ', dos mais bem avaliados' : ''}. Levando você até <b>${esc(L.d.t)}</b>… Os outros estão abaixo.`;
-  $('#lGuia').innerHTML = ls.slice(0, 8).map(x => `<li>${itemHTML(x, x.d.p ? fmtN(x.d.p) + ' págs.' : '')}</li>`).join('');
-  setTimeout(() => { if (janAtual === $('#jGuia')) { fecharJan(true); irParaLivro(L); } }, 1400);
+  sons.magia(true);
+  $('#rGuia').innerHTML = `Achei ${ls.length} livro${ls.length > 1 ? 's' : ''}${motivo.length ? ' ' + esc(motivo.join(', ')) : ''}${bem ? ', dos mais bem avaliados' : ''}. ${ls.length > 12 ? 'Aqui estão os 12 melhores. ' : ''}Toque num deles e eu levo você até lá.`;
+  $('#lGuia').innerHTML = ls.slice(0, 12).map(x => `<li>${itemHTML(x, x.d.p ? fmtN(x.d.p) + ' págs.' : '')}</li>`).join('');
 }
 
 /* ---------- busca (título, autor ou ISBN) ---------- */
@@ -1265,6 +1438,7 @@ addEventListener('keydown', e => {
   if (digitando || janAtual || !entrou) return;
   if (livroAberto) { if (e.key === 'ArrowRight') navegar(1); if (e.key === 'ArrowLeft') navegar(-1); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if ((k === 'PageUp' || k === 'PageDown') && naTorre()) { e.preventDefault(); teclas.add(k); return; }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'q', 'e', 'Shift'].includes(k)) { teclas.add(k); if (k.startsWith('Arrow')) e.preventDefault(); $('#dica').classList.add('some'); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || toque) return;
   const at = { c: abrirQuero, l: abrirLista, p: abrirConq, g: abrirGuia, r: surpresa, h: () => abrirJan('jAjuda') }[k];
@@ -1284,7 +1458,7 @@ let entrou = false;
 $('#entrar').onclick = () => {
   entrou = true; somIniciar(); aplicarSons(); aplicarMusica(); sons.magia(true); $('#carga').classList.add('fora'); medirTopo();
   setTimeout(() => $('#dica').classList.add('some'), 9000);
-  if (guarda.ler('trilha', 0)) $('#pilula').classList.add('on');   // lembrou da trilha: pergunta em vez de tocar sozinha
+  if (guarda.ler('trilha', 1)) { trilhaLigar(); if (toque) trilhaMini(); } else $('#pilula').classList.add('on');   // a trilha começa tocando; se a pessoa desligou, só oferece
   if (!guarda.ler('conq', null)) checarConquistas(true); else checarConquistas();
 };
 aplicarSala(); checarConquistas(true);
@@ -1299,10 +1473,10 @@ function loop(now) {
     if (teclas.has('ArrowLeft') || teclas.has('q')) turn += 1; if (teclas.has('ArrowRight') || teclas.has('e')) turn -= 1;
     if (teclas.has('a')) side -= 1; if (teclas.has('d')) side += 1;
     if (pad.id != null) { fwd += -pad.vy; turn += -pad.vx * 0.9; }
-    if (!toque && mouse.dentro && !livroAberto && !janAtual) { const b = 0.16; if (mouse.x < b) turn += (b - mouse.x) / b * 1.1; if (mouse.x > 1 - b) turn -= (mouse.x - (1 - b)) / b * 1.1; est.toff = -(Math.max(b, Math.min(1 - b, mouse.x)) - .5) * 0.7; est.tpitch = -(mouse.y - .5) * 1.25; }
+    if (!toque && mouse.dentro && !livroAberto && !janAtual) { const b = 0.18, S = CT.sens, ix = CT.invX ? -1 : 1, iy = CT.invY ? -1 : 1; if (mouse.x < b) turn += (b - mouse.x) / b * 1.25 * ix; if (mouse.x > 1 - b) turn -= (mouse.x - (1 - b)) / b * 1.25 * ix; est.toff = -(Math.max(b, Math.min(1 - b, mouse.x)) - .5) * 0.7 * (0.6 + 0.4 * S) * ix; est.tpitch = -(mouse.y - .5) * Math.min(2.3, 1.25 * (0.55 + 0.45 * S)) * iy; }
   }
   const corre = teclas.has('Shift') ? 1.8 : 1, vel = 2.3 * corre;
-  est.tyaw += turn * 1.6 * dt;
+  est.tyaw += turn * 1.6 * (0.55 + 0.45 * CT.sens) * dt;
   const sy = Math.sin(est.yaw + est.off), cy = Math.cos(est.yaw + est.off);
   const mv = Math.hypot(fwd, side) > 0.05;
   if (mv) {
@@ -1311,9 +1485,16 @@ function loop(now) {
     if (mover(dx, dz)) { est.passo += dt * vel * 2.6; if (est.passo - est.ultimoPasso > Math.PI) { est.ultimoPasso = est.passo; est.lado ^= 1; sons.passo(est.lado); } }
   }
   est.andando += ((mv ? 1 : 0) - est.andando) * Math.min(1, dt * 8);
+  // torre dos lidos: plataforma que sobe e desce
+  const torre = naTorre() && !livroAberto && !janAtual;
+  if (torre) { let v = elev.v; if (teclas.has('PageUp')) v += 1; if (teclas.has('PageDown')) v -= 1; if (v) subir(v * 1.6 * dt); } else if (est.z >= ZTORRE) est.talt = 0;
+  est.alt += (est.talt - est.alt) * Math.min(1, dt * 5);
+  if (quadro % 6 === 0) { const on = naTorre() && !livroAberto; $('#elev').classList.toggle('on', on); $('#eSobe').disabled = est.talt > -0.01; $('#eDesce').disabled = est.talt < ALT_MIN() + 0.01; plataforma.visible = est.alt < -0.05; if (on && !naTorre.avisou) { naTorre.avisou = 1; toast(toque ? 'Use ▲ ▼ para descer a torre e ver os mais antigos' : 'Role o mouse, use ▲ ▼ ou PgDn para descer a torre'); } }
   est.yaw += (est.tyaw - est.yaw) * k; est.pitch += (est.tpitch - est.pitch) * k; est.off += (est.toff - est.off) * Math.min(1, dt * 4); est.fov += (est.tfov - est.fov) * k;
   const bob = Math.sin(est.passo) * 0.035 * est.andando;
-  if (!livroAberto) { camera.position.set(est.x, EYE + Math.abs(bob) * .8, est.z); camera.rotation.set(est.pitch, est.yaw + est.off, 0); }
+  const avanco = Math.min(1, -est.alt / 0.5), zc = est.z + (Math.min(est.z, FIM - 0.1) - est.z) * avanco;
+  plataforma.position.set(est.x, EYE + est.alt - 1.62, zc); plataforma.rotation.y = T * .2;
+  if (!livroAberto) { camera.position.set(est.x, EYE + est.alt + Math.abs(bob) * .8, zc); camera.rotation.set(est.pitch, est.yaw + est.off, 0); }
   if (Math.abs(camera.fov - est.fov) > .01) { camera.fov = est.fov; camera.updateProjectionMatrix(); if (livroAberto) posX(); }
   // a mão
   const b = mao.userData.base; const al = (mao.userData.al = (mao.userData.al || 0) + (alcance - (mao.userData.al || 0)) * Math.min(1, dt * 9));
