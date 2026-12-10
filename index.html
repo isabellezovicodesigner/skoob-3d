@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Minha biblioteca</title>
+<meta name="claude:search" content="Uma biblioteca mágica em 3D vista em primeira pessoa, num poço redondo de estantes de madeira com velas flutuando, livros voando e corujas. À frente fica a torre dos livros lidos, com capas viradas para quem olha; em volta, seções de livros recomendados com plaquinhas. Clicar numa capa faz o livro vir até você e abrir com sinopse, nota e link.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aconchegante, íntimo, um pouco encantado; a capa é a estrela.
+   IDEA: um poço de biblioteca mágica — estantes que somem para cima e para baixo, velas no ar.
+   PICTURE: a própria cena 3D em tela cheia; o livro escolhido voa até você e abre.
+   COLOUR and TYPE: madeira de mogno, luz de vela âmbar, verde-garrafa nas plaquinhas com letras douradas; Cormorant Garamond + Lora.
+   LAYOUT: cena ocupa tudo; barra fina no topo (título, contadores, busca), ficha do livro embaixo. */
+:root{color-scheme:dark;--bg:#160d09;--ink:#f6ead6;--mute:#cdb79a;--gold:#e2b45f;--green:#1f3a30;--card:rgba(28,17,12,.86);--line:rgba(226,180,95,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Lora,Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,a{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cena.arrastando{cursor:grabbing}
+#veu{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(10,5,2,.55) 100%)}
+#grao{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style>
+<canvas id="cena" aria-label="Biblioteca em 3D: arraste para olhar em volta e toque numa capa para abrir o livro"></canvas>
+<div id="veu"></div><div id="grao"></div>
+
+<style>
+.topo{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(rgba(14,8,5,.82),rgba(14,8,5,0));pointer-events:none}
+.topo>*{pointer-events:auto}
+.marca{font:700 24px/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;margin:0;white-space:nowrap}
+.marca small{display:block;font:italic 500 14px/1.2 "Cormorant Garamond",serif;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:rgba(28,17,12,.6);border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+.chip b{color:var(--gold);font-weight:600}
+.busca{position:relative;margin-left:auto;flex:0 1 300px}
+.busca input{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 40px;font-size:16px;outline:none}
+.busca input:focus-visible{border-color:var(--gold);box-shadow:0 0 0 3px rgba(226,180,95,.25)}
+.busca svg{position:absolute;left:14px;top:13px;opacity:.7}
+#res{position:absolute;right:0;left:0;top:50px;max-height:min(60vh,420px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin:0;list-style:none;backdrop-filter:blur(6px)}
+#res:empty{display:none}
+#res button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:10px;cursor:pointer;min-height:44px}
+#res button:hover,#res button:focus-visible{background:rgba(226,180,95,.14);outline:none}
+#res i{flex:none;width:22px;height:32px;border-radius:2px;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+#res span{display:block;font-size:14px;line-height:1.25}
+#res em{display:block;font-size:12px;color:var(--mute)}
+.btn{height:44px;min-width:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;cursor:pointer;text-decoration:none;font-size:14px;white-space:nowrap}
+.btn:hover,.btn:focus-visible{border-color:var(--gold);outline:none}
+.btn.ouro{background:linear-gradient(#e9c271,#c9963f);color:#2a1606;border-color:#f3d48f;font-weight:600}
+@media (max-width:600px){.topo{gap:6px 8px;padding-bottom:6px}.marca{font-size:21px;flex:1}.marca small{display:none}#centro{order:2}#centro span{display:none}.chips{order:3;flex:1 1 100%;gap:4px}.chip{font-size:12px;padding:1px 8px}.busca{flex:1 1 100%;order:4;margin-left:0}}
+</style>
+<header class="topo">
+  <h1 class="marca">Minha biblioteca<small>do meu Skoob, atualizada em <span id="quando"></span></small></h1>
+  <div class="chips" id="chips"></div>
+  <div class="busca" role="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar livro ou autor" autocomplete="off" aria-label="Buscar livro ou autor">
+    <ul id="res" role="listbox"></ul>
+  </div>
+  <button class="btn" id="centro" title="Voltar ao centro" aria-label="Voltar ao centro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Voltar ao centro</span></button>
+</header>
+
+<style>
+#dica{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--mute);white-space:nowrap;transition:opacity .6s;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+#dica .longa{display:inline}@media (max-width:600px){#dica .longa{display:none}}
+#dica.some{opacity:0;pointer-events:none}
+#ficha{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(560px,calc(100% - 20px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;transition:transform .45s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(8px)}
+#ficha.on{transform:translate(-50%,0)}
+#ficha .acoes{display:flex;gap:8px;align-items:center}
+#ficha .acoes .btn.ouro{flex:1}
+#fichaTxt{display:none}
+#fichaTxt h2{font:700 22px/1.1 "Cormorant Garamond",serif;margin:2px 0 2px}
+#fichaTxt .au{font-style:italic;color:var(--mute);font-size:14px;margin:0 0 6px}
+#fichaTxt .nt{font-size:14px;margin:0 0 8px;color:var(--gold)}
+#fichaTxt .sy{font-size:15px;line-height:1.5;margin:0 0 8px}
+#fichaTxt .pq{font-size:14px;border-left:2px solid var(--gold);padding-left:10px;margin:0 0 6px}
+@media (max-width:700px){#fichaTxt{display:block;max-height:34vh;overflow:auto;margin-bottom:10px;padding-right:4px}}
+#carga{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2b1a10,#120a06 70%);transition:opacity .8s}
+#carga.fora{opacity:0;pointer-events:none}
+#carga div{text-align:center;padding:24px}
+#carga h2{font:700 40px/1.05 "Cormorant Garamond",serif;margin:0 0 6px}
+#carga p{margin:0 0 16px;color:var(--mute);font-style:italic}
+#barra{width:min(280px,70vw);height:4px;border-radius:2px;background:rgba(226,180,95,.2);overflow:hidden;margin:0 auto}
+#barra i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#maiscapas{position:fixed;right:14px;bottom:max(16px,env(safe-area-inset-bottom));font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+#maiscapas:empty{display:none}
+@media (max-width:600px){#maiscapas{bottom:auto;top:150px}}
+</style>
+<p id="dica">Arraste para olhar em volta<span class="longa"> · role ou pince para aproximar</span> · toque numa capa</p>
+<div id="maiscapas"></div>
+<section id="ficha" aria-live="polite">
+  <div id="fichaTxt"></div>
+  <div class="acoes">
+    <a class="btn ouro" id="link" href="https://www.skoob.com.br" target="_blank" rel="noopener">Abrir no Skoob ↗</a>
+    <button class="btn" id="fechar" aria-label="Fechar livro">Fechar ✕</button>
+  </div>
+</section>
+<div id="carga"><div><h2>Minha biblioteca</h2><p id="cargaTxt">Acendendo as velas…</p><div id="barra"><i></i></div></div></div>
+
+<script>window.DATA={"quando": "10/12/2026", "paginas": 31597, "lidos": [{"e": 122397512, "t": "O Pacto de Dalila", "a": "S.M. Silveira", "p": 525, "r": 4, "f": "2026-10-01", "g": ["Fantasia", "Romance", "Terror"], "c": "#30251a", "k": 0.625}, {"e": 12141851, "t": "Cartas Indecentes", "a": "Penelope Ward", "p": 336, "r": 0.5, "f": "2026-09-30", "g": ["Romance"], "c": "#565450", "k": 0.694}, {"e": 969788, "t": "Amor sob encomenda", "a": "Carina Rissi", "p": 546, "r": 3.5, "f": "2026-08-04", "g": ["Romance"], "c": "#588db1", "k": 0.656}, {"e": 855787, "t": "A lista do ódio", "a": "Jennifer Brown", "p": 336, "r": 4, "f": "2026-07-30", "g": ["Drama", "Jovem adulto", "Romance"], "c": "#d03527", "k": 0.702}, {"e": 12027027, "t": "O Rio Que Me Corta Por Dentro", "a": "Raul Damasceno", "p": 127, "r": 5, "f": "2026-07-29", "g": ["Romance"], "c": "#4c636f", "k": 0.627}, {"e": 329772, "t": "O Teorema Katherine", "a": "John Green", "p": 304, "r": 3, "f": "2026-07-28", "g": [], "c": "#ecebeb", "k": 0.683}, {"e": 122288015, "t": "A Fugitiva", "a": "Nana Pauvolih", "p": 224, "r": 3.5, "f": "2026-07-27", "g": ["Romance"], "c": "#927673", "k": 0.685}, {"e": 12085419, "t": "Um Caso Perdido (Hopeless #1)", "a": "Colleen Hoover", "p": 384, "r": 3.5, "f": "2026-07-25", "g": ["Drama", "Jovem adulto", "Romance"], "c": "#d5c4bb", "k": 0.651}, {"e": 515813, "t": "Em Busca de Cinderela (Hopeless #2.5)", "a": "Colleen Hoover", "p": 160, "r": 3, "f": "2026-07-25", "g": ["Drama", "Romance"], "c": "#929d9d", "k": 0.641}, {"e": 11950118, "t": "Os dois morrem no final", "a": "Adam Silvera", "p": 416, "r": 5, "f": "2026-06-29", "g": ["Jovem adulto", "LGBT / GLS", "Romance"], "c": "#64739c", "k": 0.664}, {"e": 122624150, "t": "Querida Debbie", "a": "Freida McFadden", "p": 272, "r": 3, "f": "2026-06-28", "g": ["Suspense e Mistério"], "c": "#819988", "k": 1.0}, {"e": 12089290, "t": "Bad Prince", "a": "Zoe X", "p": 843, "r": 4, "f": "2026-05-24", "g": ["Romance"], "c": "#370d0d", "k": 0.639}, {"e": 522483, "t": "O vilarejo", "a": "Raphael Montes", "p": 96, "r": 3.5, "f": "2026-05-22", "g": ["Suspense e Mistério", "Terror"], "c": "#57454e", "k": 0.697}, {"e": 122272075, "t": "Se ele estivesse comigo", "a": "Laura Nowlin", "p": 352, "r": null, "f": "2026-05-20", "g": ["Jovem adulto", "Romance"], "c": "#343341", "k": 0.643}, {"e": 122528322, "t": "Sete Anos Entre Nós", "a": "Ashley Poston", "p": 300, "r": 5, "f": "2026-05-19", "g": ["Romance"], "c": "#7a9cab", "k": 0.692}, {"e": 122614955, "t": "Mulher Em Queda (1)", "a": "Colleen Hoover", "p": 378, "r": 3, "f": "2026-04-21", "g": ["Jovem adulto", "Suspense e Mistério", "Romance"], "c": "#6f2b48", "k": 0.687}, {"e": 686544, "t": "Confesse", "a": "Colleen Hoover", "p": 320, "r": 5, "f": "2026-04-21", "g": ["Jovem adulto", "Romance"], "c": "#e9e7e8", "k": 0.647}, {"e": 122635315, "t": "Patinando no Amor ", "a": "Lynn Painter", "p": 440, "r": 3, "f": "2026-04-10", "g": ["Romance", "Humor, Comédia", "Jovem adulto"], "c": "#589dc9", "k": 0.651}, {"e": 122485010, "t": "O reaparecimento de Rachel Price", "a": "Holly Jackson", "p": 544, "r": 3.5, "f": "2026-04-10", "g": ["Suspense e Mistério"], "c": "#8e7f6e", "k": 0.662}, {"e": 122340593, "t": "Lugar feliz", "a": "Emily Henry", "p": 420, "r": 1, "f": "2026-04-10", "g": ["Romance"], "c": "#e582a8", "k": 0.69}, {"e": 122300411, "t": "Parte do seu mundo", "a": "Abby Jimenez", "p": 352, "r": null, "f": "2026-04-09", "g": ["Romance"], "c": "#4c92b9", "k": 0.697}, {"e": 12215314, "t": "Desenhos ocultos", "a": "Jason Rekulak", "p": 384, "r": 4.5, "f": "2026-04-06", "g": ["Suspense e Mistério", "Terror"], "c": "#e8e8e9", "k": 0.673}, {"e": 122618041, "t": "Com amor, mamãe", "a": "lliana Xander", "p": 378, "r": 5, "f": "2026-03-29", "g": ["Drama", "Suspense e Mistério"], "c": "#e5d7d7", "k": 0.664}, {"e": 11735477, "t": "Tudo sobre o amor (Trilogia do Amor #1)", "a": "bell hooks", "p": 272, "r": null, "f": "2026-03-28", "g": ["Não-ficção"], "c": "#d03e4b", "k": 0.631}, {"e": 653051, "t": "Pecadora", "a": "Nana Pauvolih", "p": 384, "r": null, "f": "2026-03-27", "g": ["Erótico", "Romance"], "c": "#4c3c35", "k": 0.692}, {"e": 609047, "t": "Novembro, 9", "a": "Colleen Hoover", "p": 352, "r": null, "f": "2026-03-26", "g": ["Romance"], "c": "#d0b6b1", "k": 0.647}, {"e": 122626585, "t": "A Mulher em Silêncio  ( Suspense,mistério, thriller psicológico \nNº 8 em Psicológicos Mistério, Thriller e Suspense #1)", "a": "Freida Mcfaddem", "p": 399, "r": null, "f": "2026-03-25", "g": ["Terror", "Suspense e Mistério", "Crime"], "c": "#343433", "k": 0.699}, {"e": 122278175, "t": "Melhor do que nos filmes", "a": "Lynn Painter", "p": 352, "r": 4, "f": "2026-03-24", "g": ["Jovem adulto", "Romance"], "c": "#ddd133", "k": 0.667}, {"e": 122611578, "t": "No meio da noite", "a": "Riley Sager, Renato Marques", "p": 422, "r": 2.5, "f": "2026-03-22", "g": ["Suspense e Mistério", "Crime"], "c": "#295417", "k": 0.667}, {"e": 12208409, "t": "Depois daquele verão", "a": "Carley Fortune", "p": 287, "r": 2.5, "f": "2026-03-17", "g": ["Jovem adulto", "Romance"], "c": "#a8b3b6", "k": 0.697}, {"e": 11967850, "t": "A pediatra", "a": "Andréa del Fuego", "p": 160, "r": 4, "f": "2026-03-16", "g": ["Romance"], "c": "#6a6666", "k": 0.664}, {"e": 122304381, "t": "Um favorzinho do vizinho", "a": "Kristina Forest", "p": 336, "r": null, "f": "2026-03-12", "g": ["Romance"], "c": "#a88d82", "k": 0.702}, {"e": 122488922, "t": "Você, de novo", "a": "Kate Goldbeck", "p": 384, "r": null, "f": "2026-03-10", "g": ["Romance"], "c": "#937768", "k": 0.694}, {"e": 12199743, "t": "O pior padrinho da noiva", "a": "Mia Sosa", "p": 336, "r": 3.5, "f": "2026-03-08", "g": ["Chick-lit", "Romance"], "c": "#50afbe", "k": 0.673}, {"e": 122437520, "t": "Nem te conto", "a": "Emily Henry", "p": 448, "r": 4, "f": "2026-03-06", "g": ["Romance", "Jovem adulto"], "c": "#6b81cd", "k": 0.683}, {"e": 122627913, "t": "A Sete Chaves ", "a": "Freida McFadden", "p": 272, "r": 3, "f": "2026-03-03", "g": ["Suspense e Mistério"], "c": "#4d3130", "k": 0.692}, {"e": 122587379, "t": "Nós já moramos aqui", "a": "Marcus Kliewer", "p": 320, "r": null, "f": "2026-02-03", "g": ["Suspense e Mistério"], "c": "#868c8c", "k": 0.667}, {"e": 862127, "t": "Pai, não grite com a sua filha", "a": "Míria Moraes", "p": 51, "r": null, "f": "2026-01-27", "g": ["Biografia, Autobiografia, Memórias", "Não-ficção"], "c": "#90545c", "k": 0.647}, {"e": 122592791, "t": "O namorado", "a": "Freida McFadden", "p": 364, "r": 5, "f": "2026-01-03", "g": ["Suspense e Mistério"], "c": "#c0afae", "k": 0.69}, {"e": 122361548, "t": "Apenas Amigos (Apenas Amigos #1)", "a": "Abby Jimenez", "p": 352, "r": null, "f": "2026-01-01", "g": ["Romance"], "c": "#51bab7", "k": 0.66}, {"e": 873853, "t": "Uma mulher no escuro", "a": "Raphael Montes", "p": 256, "r": null, "f": "2025-12-30", "g": ["Suspense e Mistério"], "c": "#443a5b", "k": 0.697}, {"e": 12199557, "t": "Bom dia, Verônica", "a": "Ilana Casoy, Raphael Montes", "p": 320, "r": 4.5, "f": "2025-12-26", "g": ["Romance policial", "Suspense e Mistério"], "c": "#cc092a", "k": 0.651}, {"e": 421323, "t": "A cabeça do santo", "a": "Socorro Acioli", "p": 176, "r": 5, "f": "2025-10-18", "g": [], "c": "#eac902", "k": 0.667}, {"e": 402475, "t": "Dias perfeitos", "a": "Raphael Montes", "p": 276, "r": 3.5, "f": "2025-09-23", "g": ["Romance policial", "Suspense e Mistério"], "c": "#373230", "k": 0.662}, {"e": 122354470, "t": "Amor por engano", "a": "Lynn Painter", "p": 304, "r": 2, "f": "2025-07-11", "g": ["Romance"], "c": "#de5083", "k": 0.667}, {"e": 122396568, "t": "Nunca minta", "a": "Freida McFadden", "p": 338, "r": 5, "f": "2025-06-23", "g": ["Suspense e Mistério"], "c": "#6e6965", "k": 0.669}, {"e": 690354, "t": "Suicidas", "a": "Raphael Montes", "p": 342, "r": 5, "f": "2025-04-12", "g": ["Horror", "Romance policial", "Suspense e Mistério"], "c": "#a798ae", "k": 0.667}, {"e": 122460210, "t": "A empregada está de olho (A Empregada #3)", "a": "Freida McFadden", "p": 336, "r": 4, "f": "2025-04-08", "g": ["Suspense e Mistério"], "c": "#dcd1d0", "k": 0.697}, {"e": 122473063, "t": "O massacre da família Hope", "a": "Riley Sager", "p": 400, "r": 5, "f": "2025-04-07", "g": ["Suspense e Mistério"], "c": "#49323e", "k": 0.667}, {"e": 122512155, "t": "O detento", "a": "Freida McFadden", "p": 272, "r": 5, "f": "2025-04-03", "g": ["Suspense e Mistério"], "c": "#2d5c4a", "k": 0.697}, {"e": 426491, "t": "Restos Humanos", "a": "Elizabeth Haynes", "p": 315, "r": 5, "f": "2024-03-14", "g": ["Suspense e Mistério"], "c": "#734532", "k": 0.694}, {"e": 721225, "t": "A Sutil Arte de Ligar o F*da-se", "a": "Mark Manson", "p": 224, "r": 0.5, "f": "", "g": ["Autoajuda"], "c": "#c74821", "k": 0.667}, {"e": 277187, "t": "A culpa é das estrelas [Edição econômica]", "a": "John Green", "p": 224, "r": 5, "f": "", "g": ["Drama", "Romance"], "c": "#3f8ba3", "k": 0.678}, {"e": 205416, "t": "Club Penguin", "a": "Tracey West", "p": 80, "r": 0, "f": "", "g": ["Carolina Ribeiro da Silva"], "c": "#b6bcb7", "k": 0.619}, {"e": 400176, "t": "Entre o Agora e o Sempre (Entre o Agora e o Nunca #2)", "a": "J.A. Redmerski", "p": 304, "r": 0, "f": "", "g": ["Romance"], "c": "#42413f", "k": 0.702}, {"e": 344416, "t": "Entre o Agora e o Nunca (Entre o Agora e o Nunca #1)", "a": "J.A. Redmerski", "p": 368, "r": 0, "f": "", "g": ["Romance"], "c": "#4c4541", "k": 0.694}, {"e": 19919, "t": "Amanhecer (Crepúsculo #4)", "a": "Stephenie Meyer", "p": 567, "r": 5, "f": "", "g": ["Romance", "Suspense e Mistério"], "c": "#302e2e", "k": 0.656}, {"e": 45999, "t": "Eclipse  (Crepúsculo #3)", "a": "Stephenie Meyer", "p": 464, "r": 3, "f": "", "g": ["Fantasia", "Autoajuda", "Chick-lit"], "c": "#290e0f", "k": 0.656}, {"e": 103570, "t": "Lua Nova (Crepúsculo #2)", "a": "Stephenie Meyer", "p": 432, "r": 3, "f": "", "g": ["Fantasia", "Romance"], "c": "#2b1615", "k": 0.656}, {"e": 356977, "t": "Crepúsculo (Crepúsculo #1)", "a": "Stephenie Meyer", "p": 416, "r": 5, "f": "", "g": ["Romance", "Fantasia"], "c": "#53473e", "k": 0.656}, {"e": 496233, "t": "A Herdeira (A Seleção #4)", "a": "Kiera Cass", "p": 392, "r": 0, "f": "", "g": ["Romance", "Distopia", "Infantojuvenil"], "c": "#7c7a81", "k": 0.66}, {"e": 312764, "t": "A Elite (A Seleção #2)", "a": "Kiera Cass", "p": 360, "r": 0, "f": "", "g": ["Romance"], "c": "#c87d6f", "k": 0.669}, {"e": 383667, "t": "A Escolha (A Seleção #3)", "a": "Kiera Cass", "p": 352, "r": 0, "f": "", "g": ["Romance"], "c": "#ded5cc", "k": 0.664}, {"e": 278717, "t": "A Seleção (A Seleção #1)", "a": "Kiera Cass", "p": 363, "r": 0, "f": "", "g": ["Jovem adulto", "Romance"], "c": "#73a3ac", "k": 0.697}, {"e": 59626, "t": "Os 13 Porquês", "a": "Jay Asher", "p": 256, "r": 3.5, "f": "", "g": ["Drama", "Suspense e Mistério", "Jovem adulto"], "c": "#8b8283", "k": 0.664}, {"e": 370573, "t": "Cidades de Papel", "a": "John Green", "p": 368, "r": 3.5, "f": "", "g": [], "c": "#d7c5ad", "k": 0.697}, {"e": 308566, "t": "As Vantagens de Ser Invisível", "a": "Stephen Chbosky", "p": 224, "r": 3.5, "f": "", "g": ["Jovem adulto"], "c": "#9aab36", "k": 0.613}, {"e": 420333, "t": "Design para quem não é designer", "a": "Robin Williams", "p": 216, "r": 0, "f": "", "g": ["Design"], "c": "#1d95a2", "k": 0.69}, {"e": 971227, "t": "Fani em busca do final feliz (Fazendo Meu Filme #4)", "a": "Paula Pimenta", "p": 608, "r": 0, "f": "", "g": ["Infantojuvenil", "Romance"], "c": "#bab6ba", "k": 0.667}, {"e": 1090314, "t": "Fazendo meu filme 3 (Fazendo Meu Filme #3)", "a": "Paula Pimenta", "p": 424, "r": 0, "f": "", "g": ["Infantojuvenil", "Romance"], "c": "#aeb5b9", "k": 0.673}, {"e": 11606145, "t": "Fazendo meu filme 2 (Fazendo Meu Filme #2)", "a": "Paula Pimenta", "p": 328, "r": 0, "f": "", "g": ["Infantojuvenil", "Romance"], "c": "#bfbbbf", "k": 0.667}, {"e": 15967, "t": "A Estreia de Fani (Fazendo Meu Filme #1)", "a": "Paula Pimenta", "p": 336, "r": 0, "f": "", "g": ["Romance"], "c": "#c46f9b", "k": 0.669}, {"e": 122260883, "t": "Oi, sumido", "a": "Dolly Alderton", "p": 416, "r": 5, "f": "", "g": [], "c": "#77b49e", "k": 0.664}, {"e": 122419350, "t": "Comunhão (Trilogia do Amor #3)", "a": "bell hooks", "p": 288, "r": 5, "f": "", "g": ["Não-ficção"], "c": "#516661", "k": 0.643}, {"e": 18654, "t": "Cinderela chinesa", "a": "Adeline Yen Mah", "p": 176, "r": 5, "f": "", "g": ["Biografia, Autobiografia, Memórias", "Infantojuvenil"], "c": "#31533f", "k": 0.664}, {"e": 122319921, "t": "Sei que te odeio, mas... acho que te amo", "a": "Julie Castro", "p": 368, "r": 3, "f": "", "g": ["Jovem adulto", "Romance"], "c": "#ea9696", "k": 0.692}, {"e": 122417542, "t": "Uma família feliz", "a": "Raphael Montes", "p": 352, "r": 5, "f": "", "g": ["Romance", "Suspense e Mistério"], "c": "#b48289", "k": 0.667}, {"e": 122428074, "t": "Por Justiça e Redenção", "a": "Mariana Vaz", "p": 559, "r": 5, "f": "", "g": ["Romance"], "c": "#191614", "k": 0.717}, {"e": 7526, "t": "O Design do Dia-a-dia", "a": "Donald A. Norman", "p": 272, "r": 3, "f": "", "g": ["Design"], "c": "#ee961c", "k": 0.664}, {"e": 11923683, "t": "Eu odeio os homens", "a": "Pauline Harmange", "p": 84, "r": 3, "f": "", "g": ["Não-ficção"], "c": "#cc4d2f", "k": 0.664}, {"e": 1112450, "t": "Verity", "a": "Colleen Hoover", "p": 320, "r": 5, "f": "", "g": ["Suspense e Mistério"], "c": "#1f2717", "k": 0.673}, {"e": 419063, "t": "Eleanor & Park", "a": "Rainbow Rowell", "p": 328, "r": 5, "f": "", "g": ["Jovem adulto", "Romance"], "c": "#eee3df", "k": 0.678}, {"e": 514658, "t": "A Garota No Trem", "a": "Paula Hawkins", "p": 378, "r": 3, "f": "", "g": ["Romance policial", "Suspense e Mistério"], "c": "#947556", "k": 0.673}, {"e": 858755, "t": "A paciente silenciosa", "a": "Alex Michaelides", "p": 350, "r": 5, "f": "", "g": ["Suspense e Mistério"], "c": "#d4c5b4", "k": 0.678}, {"e": 855666, "t": "Textos cruéis demais para serem lidos rapidamente", "a": "Igor Pires", "p": 256, "r": 3, "f": "", "g": ["Poemas, poesias"], "c": "#ec98a1", "k": 0.651}, {"e": 733416, "t": "Textos Cruéis Demais Para Serem Lidos Rapidamente", "a": "Igor Pires", "p": 304, "r": 5, "f": "", "g": ["Poemas, poesias"], "c": "#f47389", "k": 0.651}, {"e": 740815, "t": "É assim que acaba (É Assim Que Acaba #1)", "a": "Colleen Hoover", "p": 368, "r": 3, "f": "", "g": ["Drama"], "c": "#cea2af", "k": 0.643}, {"e": 12118613, "t": "É assim que começa (É Assim Que Acaba #2)", "a": "Colleen Hoover", "p": 336, "r": 3, "f": "", "g": ["Drama", "Romance"], "c": "#58a89f", "k": 0.658}, {"e": 620198, "t": "Jantar secreto", "a": "Raphael Montes", "p": 362, "r": 5, "f": "", "g": ["Suspense e Mistério", "Horror"], "c": "#eee9e8", "k": 0.667}, {"e": 11802730, "t": "Tudo é rio", "a": "Carla Madeira", "p": 210, "r": 5, "f": "", "g": ["Romance"], "c": "#625f5e", "k": 0.673}, {"e": 122294336, "t": "A empregada (A Empregada #1)", "a": "Freida McFadden", "p": 304, "r": 5, "f": "", "g": ["Suspense e Mistério"], "c": "#3d5385", "k": 0.694}, {"e": 122356726, "t": "O segredo da empregada (A Empregada #2)", "a": "Freida McFadden", "p": 288, "r": 5, "f": "", "g": ["Suspense e Mistério"], "c": "#903d32", "k": 0.697}, {"e": 122355197, "t": "Comédia Romântica", "a": "Curtis Sittenfeld", "p": 405, "r": 4.5, "f": "", "g": ["Romance"], "c": "#dc8b87", "k": 0.654}, {"e": 122247046, "t": "Alguém que você conhece", "a": "Shari Lapena", "p": 304, "r": 4.5, "f": "", "g": ["Suspense e Mistério"], "c": "#684679", "k": 0.687}], "secoes": [{"n": "Mais de Mariana Vaz", "b": [{"e": 122264009, "t": "Por Querer Você (Por Você #4)", "a": "Mariana Vaz", "p": 285, "m": 4.3, "l": 560, "g": ["Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#c8b5b8", "k": 0.738}, {"e": 122495296, "t": "Presente Inesperado (Destinos Inesperados #2)", "a": "Mariana Vaz", "p": 480, "m": 4.3, "l": 477, "g": ["Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#4d4047", "k": 0.712}, {"e": 12208556, "t": "Por Ouvir Você (Por Você #3)", "a": "Mariana Vaz", "p": 219, "m": 4.1, "l": 726, "g": ["Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#7b596e", "k": 0.664}, {"e": 122522444, "t": "Confesso que te quis", "a": "Mariana Vaz", "p": 492, "m": 4.1, "l": 657, "g": ["Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#883437", "k": 0.717}, {"e": 122376020, "t": "Encontro Inesperado (Destinos Inesperados #1)", "a": "Mariana Vaz", "p": 472, "m": 3.7, "l": 1835, "g": ["Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#604c56", "k": 0.714}, {"e": 12025835, "t": "Por Encontrar Você (Por Você #Livro 2)", "a": "Mariana Vaz", "p": 251, "m": 4.1, "l": 1274, "g": ["Erótico", "Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#b9b0ae", "k": 0.667}, {"e": 12003073, "t": "Por Viver com Você (Por Você #Livro 1.5)", "a": "Mariana Vaz", "p": 50, "m": 4.1, "l": 1097, "g": ["Contos", "Romance"], "w": "Você deu 5 estrelas para Por Justiça e Redenção.", "c": "#d7cfcf", "k": 0.667}]}, {"n": "Mais de Carina Rissi", "b": [{"e": 12193248, "t": "Prometida", "a": "Carina Rissi", "p": 476, "m": 4.4, "l": 24183, "g": ["Romance"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#a5a3a7", "k": 0.664}, {"e": 526316, "t": "Destinado (Perdida #3)", "a": "Carina Rissi", "p": 462, "m": 4.2, "l": 35353, "g": ["Romance"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#836158", "k": 0.673}, {"e": 161262, "t": "Perdida (Perdida #1)", "a": "Carina Rissi", "p": 364, "m": 4.4, "l": 111243, "g": ["Romance", "Jovem adulto"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#857773", "k": 0.673}, {"e": 326800, "t": "Encontrada (Perdida #2)", "a": "Carina Rissi", "p": 476, "m": 4.4, "l": 58535, "g": ["Romance", "Jovem adulto"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#5d5655", "k": 0.676}, {"e": 565850, "t": "Mentira Perfeita", "a": "Carina Rissi", "p": 462, "m": 4.4, "l": 23557, "g": ["Romance"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#b2bfc8", "k": 0.669}, {"e": 214877, "t": "Procura-se Um Marido", "a": "Carina Rissi", "p": 476, "m": 4.4, "l": 55009, "g": ["Romance"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#b5a491", "k": 0.673}, {"e": 344469, "t": "No Mundo da Luna", "a": "Carina Rissi", "p": 476, "m": 4.4, "l": 27990, "g": ["Romance"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#9e5b6e", "k": 0.673}, {"e": 671670, "t": "Quando a Noite Cai", "a": "Carina Rissi", "p": 476, "m": 4.3, "l": 19040, "g": ["Romance"], "w": "Você já leu 1 livro de Carina Rissi, como Amor sob encomenda.", "c": "#4f6f52", "k": 0.673}]}, {"n": "Mais de Mia Sosa", "b": [{"e": 122641506, "t": "Javi e Mari desfeitos um para o outro - Perfeito para quem ama comédias românticas dos anos 2000, da mesma autora de \"O pior padrinho da noiva\"", "a": "Mia Sosa, Carolina Candido", "p": 368, "m": 3.8, "l": 49, "g": ["Romance"], "w": "Você já leu 1 livro de Mia Sosa, como O pior padrinho da noiva.", "c": "#868470", "k": 0.673}, {"e": 122335334, "t": "A Destruidora De Casamentos", "a": "Mia Sosa", "p": 352, "m": 3.8, "l": 3138, "g": ["Romance"], "w": "Você já leu 1 livro de Mia Sosa, como O pior padrinho da noiva.", "c": "#e598a7", "k": 0.676}]}, {"n": "Mais de Colleen Hoover", "b": [{"e": 11927916, "t": "Até o verão terminar", "a": "Colleen Hoover", "p": 336, "m": 4.2, "l": 184104, "g": ["Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#4d3c43", "k": 0.651}, {"e": 11658387, "t": "Se não Fosse Você", "a": "Colleen Hoover", "p": 400, "m": 4, "l": 41336, "g": ["Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#bababa", "k": 0.697}, {"e": 580260, "t": "Talvez Um Dia (Maybe #1)", "a": "Colleen Hoover", "p": 368, "m": 4, "l": 41437, "g": ["Jovem adulto", "Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#d3c2af", "k": 0.647}, {"e": 12111809, "t": "Uma segunda chance", "a": "Colleen Hoover", "p": 368, "m": 4.5, "l": 109453, "g": ["Drama", "Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#ddbe9a", "k": 0.651}, {"e": 922642, "t": "Todas as suas (im)perfeições", "a": "Colleen Hoover", "p": 304, "m": 4.1, "l": 280347, "g": ["Drama", "Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#e0e8ee", "k": 0.676}, {"e": 12083347, "t": "Em Busca De Cinderela / Em Busca Da Perfeição (Hopeless #1,5 e 2,5)", "a": "Colleen Hoover", "p": 256, "m": 4.2, "l": 33736, "g": ["Drama", "Jovem adulto", "Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#d9c5c4", "k": 0.658}, {"e": 362454, "t": "Métrica (Slammed #1)", "a": "Colleen Hoover", "p": 304, "m": 4.2, "l": 50382, "g": ["Jovem adulto", "Poemas, poesias", "Romance"], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#2c2b2f", "k": 0.647}, {"e": 816048, "t": "As mil partes do meu coração", "a": "Colleen Hoover", "p": 336, "m": 4, "l": 127274, "g": [], "w": "Você deu 5 estrelas para Confesse e já leu 8 livros de Colleen Hoover.", "c": "#ddd7d4", "k": 0.647}]}, {"n": "Porque você deu 5 estrelas para Verity", "b": [{"e": 122434535, "t": "Pedra Papel Tesoura", "a": "Alice Feeney", "p": 288, "m": 3.8, "l": 14196, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#331f29", "k": 0.692}, {"e": 122562191, "t": "Dele e Dela", "a": "Alice Feeney", "p": 336, "m": 4.3, "l": 2753, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#cdc8bb", "k": 0.692}, {"e": 12124017, "t": "A família perfeita", "a": "Lisa Jewell", "p": 366, "m": 3.8, "l": 7372, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#274436", "k": 0.68}, {"e": 122644763, "t": "Belas Imperfeições", "a": "Alice Feeney", "p": 304, "m": 3.9, "l": 643, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#3d6c6b", "k": 0.692}, {"e": 122406375, "t": "A noite em que ela desapareceu", "a": "Lisa Jewell", "p": 416, "m": 3.8, "l": 1488, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#164665", "k": 0.654}, {"e": 11740801, "t": "A morte da Sra. Westaway", "a": "Ruth Ware", "p": 320, "m": 3.8, "l": 1194, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#649298", "k": 0.692}, {"e": 122286190, "t": "A Volta da Chave", "a": "Ruth Ware", "p": 304, "m": 3.7, "l": 2879, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#38423e", "k": 0.697}, {"e": 122374297, "t": "Um por um", "a": "Ruth Ware", "p": 352, "m": 3.6, "l": 733, "g": ["Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#738d97", "k": 0.694}, {"e": 122495506, "t": "Nada disso é verdade", "a": "Lisa Jewell", "p": 352, "m": 3.7, "l": 4222, "g": ["Romance policial", "Suspense e Mistério"], "w": "Verity levou 5 estrelas suas; este também é suspense e mistério.", "c": "#3e6a68", "k": 0.664}]}, {"n": "Mais de Riley Sager", "b": [{"e": 899555, "t": "A última mentira que contei", "a": "Riley Sager", "p": 352, "m": 4.1, "l": 5526, "g": ["Suspense e Mistério"], "w": "Você deu 5 estrelas para O massacre da família Hope e já leu 2 livros de Riley Sager.", "c": "#554a49", "k": 0.697}, {"e": 683941, "t": "As Sobreviventes", "a": "Riley Sager", "p": 336, "m": 3.8, "l": 4878, "g": ["Crime", "Suspense e Mistério"], "w": "Você deu 5 estrelas para O massacre da família Hope e já leu 2 livros de Riley Sager.", "c": "#393636", "k": 0.687}]}, {"n": "Porque você deu 5 estrelas para Sete Anos Entre Nós", "b": [{"e": 712755, "t": "Minha Versão de Você", "a": "Christina Lauren", "p": 352, "m": 4.2, "l": 25998, "g": ["Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#695e77", "k": 0.66}, {"e": 11653386, "t": "O Amor e Outras Coisas", "a": "Christina Lauren", "p": 344, "m": 3.9, "l": 10271, "g": ["Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#ec9c2b", "k": 0.697}, {"e": 12178069, "t": "Carrie Soto está de volta", "a": "Taylor Jenkins Reid", "p": 352, "m": 4.4, "l": 26016, "g": ["Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#a26346", "k": 0.697}, {"e": 11872784, "t": "Malibu renasce", "a": "Taylor Jenkins Reid", "p": 362, "m": 4.2, "l": 62106, "g": ["Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#c6a59e", "k": 0.692}, {"e": 122263708, "t": "Mesa para um", "a": "Beth O'Leary", "p": 336, "m": 3.9, "l": 6212, "g": ["Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#f3ba44", "k": 0.697}, {"e": 122483861, "t": "Um amor cinco estrelas", "a": "Beth O'Leary", "p": 320, "m": 3.7, "l": 4142, "g": ["Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#ea7f89", "k": 0.687}, {"e": 12055813, "t": "Em outra vida, talvez?", "a": "Taylor Jenkins Reid", "p": 318, "m": 4, "l": 30914, "g": ["Jovem adulto", "Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#c4b5a5", "k": 0.683}, {"e": 11666524, "t": "A Troca", "a": "Beth O'Leary", "p": 352, "m": 4.2, "l": 27471, "g": ["Chick-lit", "Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#dedfd3", "k": 0.697}, {"e": 381070, "t": "Estranho Irresistível (Cretino Irresistível #2)", "a": "Christina Lauren", "p": 288, "m": 4.1, "l": 13759, "g": ["Erótico", "Romance"], "w": "Sete Anos Entre Nós levou 5 estrelas suas; este também é romance.", "c": "#8f9597", "k": 0.641}]}, {"n": "Mais de J.A. Redmerski", "b": [{"e": 480327, "t": "A Morte de Sarai (Na Companhia de Assassinos #1)", "a": "J.A. Redmerski", "p": 256, "m": 4.1, "l": 6221, "g": ["Crime", "Romance", "Suspense e Mistério"], "w": "Você já leu 2 livros de J.A. Redmerski.", "c": "#4f4846", "k": 0.694}, {"e": 516748, "t": "O Retorno de Izabel (Na Companhia de Assassinos #2)", "a": "J.A. Redmerski", "p": 232, "m": 4.1, "l": 3079, "g": ["Crime", "Romance", "Suspense e Mistério"], "w": "Você já leu 2 livros de J.A. Redmerski.", "c": "#716c6b", "k": 0.697}]}, {"n": "Porque você deu 5 estrelas para Tudo é rio", "b": [{"e": 1423, "t": "Ponciá Vicêncio", "a": "Conceição Evaristo", "p": 132, "m": 4.1, "l": 1221, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#675b62", "k": 0.676}, {"e": 861403, "t": "Torto arado", "a": "Itamar Vieira Junior", "p": 193, "m": 4.5, "l": 82312, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#d98d27", "k": 0.687}, {"e": 711631, "t": "O peso do pássaro morto", "a": "Aline Bei", "p": 168, "m": 4.4, "l": 61650, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#875b7b", "k": 0.664}, {"e": 685054, "t": "Becos da memória", "a": "Conceição Evaristo", "p": 200, "m": 4.6, "l": 4510, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#714e46", "k": 0.667}, {"e": 11865564, "t": "Pequena coreografia do adeus", "a": "Aline Bei", "p": 288, "m": 4.3, "l": 58801, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#d2aca6", "k": 0.669}, {"e": 122599099, "t": "Coração sem medo (Trilogia da Terra #3)", "a": "Itamar Vieira Junior", "p": 336, "m": 4.5, "l": 1656, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#e7b132", "k": 0.658}, {"e": 122273708, "t": "Salvar o fogo (Trilogia da Terra #2)", "a": "Itamar Vieira Junior", "p": 320, "m": 4.3, "l": 8286, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#e27446", "k": 0.651}, {"e": 12173341, "t": "Estela sem Deus", "a": "Jeferson Tenório", "p": 184, "m": 4.3, "l": 3901, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#766966", "k": 0.667}, {"e": 122237359, "t": "Canção para ninar menino grande", "a": "Conceição Evaristo", "p": 136, "m": 4.1, "l": 20202, "g": ["Romance"], "w": "Tudo é rio levou 5 estrelas suas; este também é romance.", "c": "#845e3b", "k": 0.669}]}, {"n": "Porque você deu 5 estrelas para A paciente silenciosa", "b": [{"e": 337520, "t": "Garota exemplar", "a": "Gillian Flynn", "p": 448, "m": 4.3, "l": 75131, "g": ["Romance", "Suspense e Mistério"], "w": "A paciente silenciosa levou 5 estrelas suas; este também é suspense e mistério.", "c": "#27201d", "k": 0.694}, {"e": 589561, "t": "O Adulto", "a": "Gillian Flynn", "p": 64, "m": 3.6, "l": 11066, "g": ["Romance"], "w": "Na linha de A paciente silenciosa, que levou 5 estrelas suas.", "c": "#22221d", "k": 0.697}, {"e": 11785687, "t": "A Lista de Convidados", "a": "Lucy Foley", "p": 304, "m": 3.9, "l": 30693, "g": ["Romance policial", "Suspense e Mistério"], "w": "A paciente silenciosa levou 5 estrelas suas; este também é suspense e mistério.", "c": "#4e5b4e", "k": 0.697}, {"e": 544853, "t": "Lugares escuros", "a": "Gillian Flynn", "p": 352, "m": 3.9, "l": 11083, "g": ["Romance policial", "Suspense e Mistério"], "w": "A paciente silenciosa levou 5 estrelas suas; este também é suspense e mistério.", "c": "#1b1f1a", "k": 0.692}]}, {"n": "Porque você deu 5 estrelas para Eleanor & Park", "b": [{"e": 223612, "t": "O Verão Que Mudou Minha Vida (Verão #1)", "a": "Jenny Han", "p": 288, "m": 3.7, "l": 121040, "g": ["Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é romance.", "c": "#e2cab3", "k": 0.647}, {"e": 270454, "t": "Sem Você Não é Verão (Verão #2)", "a": "Jenny Han", "p": 304, "m": 3.6, "l": 72733, "g": ["Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é romance.", "c": "#e5e2de", "k": 0.649}, {"e": 11635916, "t": "Para todos os garotos que já amei", "a": "Jenny Han", "p": 256, "m": 4.2, "l": 212368, "g": ["Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é romance.", "c": "#c3b0a7", "k": 0.669}, {"e": 667866, "t": "Agora e Para Sempre, Lara Jean (Para Todos os Garotos Que Já Amei #3)", "a": "Jenny Han", "p": 304, "m": 4, "l": 115515, "g": ["Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é romance.", "c": "#ccc5ba", "k": 0.669}, {"e": 506579, "t": "Eu Te Darei o Sol", "a": "Jandy Nelson", "p": 384, "m": 4.4, "l": 5465, "g": ["Jovem adulto", "Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é jovem adulto, romance.", "c": "#ca941a", "k": 0.694}, {"e": 550555, "t": "P.S.: Ainda Amo Você (Para Todos os Garotos que Já Amei #2)", "a": "Jenny Han", "p": 304, "m": 4, "l": 143546, "g": ["Jovem adulto", "Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é jovem adulto, romance.", "c": "#b3aca6", "k": 0.669}, {"e": 201491, "t": "O Céu Está em Todo Lugar", "a": "Jandy Nelson", "p": 424, "m": 4.1, "l": 7490, "g": ["Drama", "Jovem adulto", "Romance"], "w": "Eleanor & Park levou 5 estrelas suas; este também é jovem adulto, romance.", "c": "#7c9ecb", "k": 0.697}]}, {"n": "Mais de Jennifer Brown", "b": [{"e": 11608290, "t": "Depois que tudo acabou", "a": "Jennifer Brown", "p": 208, "m": 4.2, "l": 1025, "g": ["Jovem adulto", "Romance"], "w": "Você deu 4 estrelas para A lista do ódio.", "c": "#677178", "k": 0.694}, {"e": 526280, "t": "Amor Amargo", "a": "Jennifer Brown", "p": 256, "m": 4.1, "l": 6756, "g": ["Jovem adulto", "Romance"], "w": "Você deu 4 estrelas para A lista do ódio.", "c": "#a83034", "k": 0.697}, {"e": 697223, "t": "Mil palavras", "a": "Jennifer Brown", "p": 208, "m": 3.6, "l": 1428, "g": ["Jovem adulto", "Romance"], "w": "Você deu 4 estrelas para A lista do ódio.", "c": "#272821", "k": 0.697}]}, {"n": "Mais de Holly Jackson", "b": [{"e": 122328455, "t": "Os cinco sobreviventes", "a": "Holly Jackson", "p": 448, "m": 4.1, "l": 12381, "g": ["Jovem adulto", "Suspense e Mistério"], "w": "Você já leu 1 livro de Holly Jackson, como O reaparecimento de Rachel Price.", "c": "#504e4d", "k": 0.651}, {"e": 122322925, "t": "Jogo fatal (Manual de Assassinato para Boas Garotas #4)", "a": "Holly Jackson", "p": 128, "m": 4, "l": 11868, "g": ["Jovem adulto", "Suspense e Mistério"], "w": "Você já leu 1 livro de Holly Jackson, como O reaparecimento de Rachel Price.", "c": "#b4a9a5", "k": 0.678}, {"e": 12094100, "t": "Manual de assassinato para boas garotas (Manual de Assassinato para Boas Garotas #1)", "a": "Holly Jackson", "p": 448, "m": 4.5, "l": 94139, "g": ["Jovem adulto", "Romance policial", "Suspense e Mistério"], "w": "Você já leu 1 livro de Holly Jackson, como O reaparecimento de Rachel Price.", "c": "#a9a1a6", "k": 0.647}, {"e": 12190659, "t": "Boa garota, segredo mortal (Manual de Assassinato para Boas Garotas #2)", "a": "Holly Jackson", "p": 432, "m": 4.4, "l": 37016, "g": ["Jovem adulto", "Romance policial", "Suspense e Mistério"], "w": "Você já leu 1 livro de Holly Jackson, como O reaparecimento de Rachel Price.", "c": "#8a4b59", "k": 0.671}, {"e": 122248148, "t": "Boa garota nunca mais (Manual de Assassinato para Boas Garotas #3)", "a": "Holly Jackson", "p": 496, "m": 4.4, "l": 24387, "g": ["Jovem adulto", "Romance policial", "Suspense e Mistério"], "w": "Você já leu 1 livro de Holly Jackson, como O reaparecimento de Rachel Price.", "c": "#3e3b3e", "k": 0.667}]}, {"n": "Porque você deu 5 estrelas para Crepúsculo (Crepúsculo #1)", "b": [{"e": 122411765, "t": "Tudo que deixamos inacabado", "a": "Rebecca Yarros", "p": 432, "m": 4.5, "l": 33234, "g": ["Jovem adulto", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é romance.", "c": "#c1c7c0", "k": 0.673}, {"e": 122511510, "t": "Tempestade de Ônix (O Empyriano #3)", "a": "Rebecca Yarros", "p": 608, "m": 4.5, "l": 37899, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#7c7875", "k": 0.69}, {"e": 11927876, "t": "De Sangue e Cinzas (De sangue e cinzas #1)", "a": "Jennifer L. Armentrout", "p": 672, "m": 4.4, "l": 69973, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#3a2d2a", "k": 0.69}, {"e": 576913, "t": "Corte de Névoa e Fúria (Corte de Espinhos e Rosas #2)", "a": "Sarah J. Maas", "p": 658, "m": 4.6, "l": 262973, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#8f2c39", "k": 0.673}, {"e": 122391176, "t": "Um caso improvável", "a": "Rebecca Yarros", "p": 378, "m": 4.2, "l": 4374, "g": ["Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é romance.", "c": "#6d493f", "k": 0.687}, {"e": 12046657, "t": "Um Reino de Carne e Fogo (De Sangue e Cinzas #2)", "a": "Jennifer L. Armentrout", "p": 672, "m": 4.4, "l": 43176, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#bdb7ad", "k": 0.687}, {"e": 12118575, "t": "A Coroa de Ossos Dourados (De Sangue e Cinzas #3)", "a": "Jennifer L. Armentrout", "p": 672, "m": 4.3, "l": 27350, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#877b68", "k": 0.69}, {"e": 812061, "t": "Corte de Gelo e Estrelas (Corte de Espinhos e Rosas #3.1)", "a": "Sarah J. Maas", "p": 238, "m": 3.9, "l": 149365, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#3e557e", "k": 0.658}, {"e": 12166502, "t": "A Guerra das Duas Rainhas (Sangue e Cinzas #4)", "a": "Jennifer L. Armentrout", "p": 897, "m": 4.1, "l": 16451, "g": ["Fantasia", "Romance"], "w": "Crepúsculo levou 5 estrelas suas; este também é fantasia, romance.", "c": "#453932", "k": 0.687}]}, {"n": "Mais de Kiera Cass", "b": [{"e": 339000, "t": "O Príncipe (A Seleção)", "a": "Kiera Cass", "p": 88, "m": 4, "l": 20301, "g": ["Romance"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#67548d", "k": 0.667}, {"e": 122235268, "t": "Mil Batidas do Coração", "a": "Kiera Cass", "p": 496, "m": 4.1, "l": 2587, "g": ["Romance"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#a390a8", "k": 0.697}, {"e": 391311, "t": "Contos da Seleção: O Príncipe & O Guarda (A Seleção #0.5 - 2.5)", "a": "Kiera Cass", "p": 262, "m": 4, "l": 62082, "g": ["Jovem adulto", "Romance"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#b6aba4", "k": 0.669}, {"e": 391547, "t": "O Guarda (A Seleção)", "a": "Kiera Cass", "p": 102, "m": 3.8, "l": 11307, "g": ["Jovem adulto", "Romance"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#ebc868", "k": 0.664}, {"e": 540831, "t": "A Favorita (A Seleção #2.6)", "a": "Kiera Cass", "p": 64, "m": 4.1, "l": 3749, "g": ["Romance", "Infantojuvenil"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#d1c5a0", "k": 0.667}, {"e": 551452, "t": "A Sereia", "a": "Kiera Cass", "p": 328, "m": 3.6, "l": 55989, "g": ["Fantasia", "Jovem adulto", "Romance"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#acb4a5", "k": 0.669}, {"e": 462058, "t": "Felizes Para Sempre (A Seleção)", "a": "Kiera Cass", "p": 448, "m": 4, "l": 143217, "g": ["Infantojuvenil", "Romance", "Distopia"], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#b69ca0", "k": 0.667}, {"e": 470007, "t": "Diário da Seleção (A Seleção)", "a": "Kiera Cass", "p": 384, "m": 3.7, "l": 3274, "g": [], "w": "Você já leu 4 livros de Kiera Cass.", "c": "#c62956", "k": 0.778}]}, {"n": "Mais de Abby Jimenez", "b": [{"e": 122466689, "t": "O pior cupido do mundo (Encontros Inesperados #4)", "a": "Abby Jimenez", "p": 73, "m": 4.2, "l": 1249, "g": ["Romance"], "w": "Você já leu 2 livros de Abby Jimenez.", "c": "#db4c83", "k": 0.669}, {"e": 122369536, "t": "Para sempre seu", "a": "Abby Jimenez", "p": 384, "m": 4.5, "l": 41010, "g": ["Romance"], "w": "Você já leu 2 livros de Abby Jimenez.", "c": "#e12b3a", "k": 0.697}, {"e": 122503539, "t": "Playlist para um final feliz", "a": "Abby Jimenez", "p": 352, "m": 4, "l": 9544, "g": [], "w": "Você já leu 2 livros de Abby Jimenez.", "c": "#bc257c", "k": 0.697}, {"e": 122703271, "t": "A noite em que te conheci", "a": "Abby Jimenez", "p": 368, "m": 4, "l": 1308, "g": ["Gabriela Maria Marinho"], "w": "Você já leu 2 livros de Abby Jimenez.", "c": "#7c5375", "k": 0.707}]}, {"n": "Mais de Rainbow Rowell", "b": [{"e": 476083, "t": "Anexos", "a": "Rainbow Rowell", "p": 368, "m": 4, "l": 14242, "g": ["Romance"], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#e6d0b1", "k": 0.641}, {"e": 122509324, "t": "Música lenta", "a": "Rainbow Rowell", "p": 336, "m": 3.7, "l": 670, "g": ["Romance"], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#8aa495", "k": 0.697}, {"e": 645183, "t": "Universos Afins", "a": "Rainbow Rowell", "p": 96, "m": 3.9, "l": 2102, "g": ["Contos", "Jovem adulto", "Romance"], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#2b3154", "k": 0.651}, {"e": 11923742, "t": "Venha O Que Vier (Simon Snow #3)", "a": "Rainbow Rowell", "p": 560, "m": 4, "l": 4874, "g": ["Jovem adulto", "LGBT / GLS", "Romance"], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#736f66", "k": 0.697}, {"e": 592355, "t": "Carry On (Simon Snow #1)", "a": "Rainbow Rowell", "p": 480, "m": 4.2, "l": 18971, "g": ["Fantasia", "Jovem adulto", "LGBT / GLS"], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#9eb29b", "k": 0.697}, {"e": 11668974, "t": "O Filho Rebelde (Simon Snow #2)", "a": "Rainbow Rowell", "p": 350, "m": 3.8, "l": 6504, "g": ["Aventura", "Jovem adulto", "LGBT / GLS"], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#9a8e60", "k": 0.697}, {"e": 459938, "t": "Fangirl", "a": "Rainbow Rowell", "p": 463, "m": 3.8, "l": 24066, "g": [], "w": "Você deu 5 estrelas para Eleanor & Park.", "c": "#bed3c5", "k": 0.687}]}, {"n": "Mais de Ashley Poston", "b": [{"e": 12221000, "t": "O amor não morreu", "a": "Ashley Poston", "p": 416, "m": 4.2, "l": 3972, "g": ["Romance"], "w": "Você deu 5 estrelas para Sete Anos Entre Nós.", "c": "#da8576", "k": 0.664}, {"e": 684650, "t": "Geekerela", "a": "Ashley Poston", "p": 384, "m": 4.1, "l": 6143, "g": ["Fantasia", "Jovem adulto", "Romance"], "w": "Você deu 5 estrelas para Sete Anos Entre Nós.", "c": "#8a556e", "k": 0.673}, {"e": 122431839, "t": "Gaviã Arqueira: Bishop derruba o Rei", "a": "Ashley Poston", "p": 272, "m": 4.2, "l": 89, "g": [], "w": "Você deu 5 estrelas para Sete Anos Entre Nós.", "c": "#a690a0", "k": 0.667}, {"e": 12103802, "t": "Entre Feras e Flores", "a": "Ashley Poston", "p": 368, "m": 4, "l": 733, "g": ["Fantasia", "Jovem adulto"], "w": "Você deu 5 estrelas para Sete Anos Entre Nós.", "c": "#c1bab4", "k": 0.667}]}, {"n": "Porque você deu 5 estrelas para Os dois morrem no final", "b": [{"e": 122600406, "t": "Aristóteles e Dante descobrem os segredos do Universo", "a": "Benjamin Alire Sáenz", "p": 279, "m": 4.3, "l": 101180, "g": ["Romance"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é romance.", "c": "#30494f", "k": 0.667}, {"e": 688486, "t": "Os 27 Crushes de Molly", "a": "Becky Albertalli", "p": 320, "m": 4, "l": 9757, "g": ["Romance"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é romance.", "c": "#398eac", "k": 0.697}, {"e": 650041, "t": "O sol também é uma estrela", "a": "Nicola Yoon", "p": 288, "m": 4.2, "l": 12889, "g": ["Jovem adulto", "Romance"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é jovem adulto, romance.", "c": "#cd9ea0", "k": 0.697}, {"e": 12091133, "t": "Instruções para Dançar", "a": "Nicola Yoon", "p": 256, "m": 4.1, "l": 3525, "g": ["Jovem adulto", "Romance"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é jovem adulto, romance.", "c": "#4aa6b2", "k": 0.692}, {"e": 537379, "t": "Tudo e Todas as Coisas", "a": "Nicola Yoon", "p": 304, "m": 4.1, "l": 23339, "g": ["Drama", "Romance", "Jovem adulto"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é romance, jovem adulto.", "c": "#c9d6d7", "k": 0.697}, {"e": 764880, "t": "Com Amor, Simon", "a": "Becky Albertalli", "p": 272, "m": 4.2, "l": 53551, "g": ["Jovem adulto", "LGBT / GLS", "Romance"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é jovem adulto, lgbt / gls.", "c": "#b04f63", "k": 0.667}, {"e": 11983998, "t": "Aristóteles e Dante mergulham nas águas do mundo (Aristóteles e Dante #2)", "a": "Benjamin Alire Sáenz", "p": 448, "m": 4.2, "l": 17707, "g": ["Jovem adulto", "LGBT / GLS", "Romance"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é jovem adulto, lgbt / gls.", "c": "#4c87a4", "k": 0.667}, {"e": 790655, "t": "Leah Fora de Sintonia (Creekwood #2)", "a": "Becky Albertalli", "p": 320, "m": 3.8, "l": 5623, "g": ["Jovem adulto", "LGBT / GLS"], "w": "Os dois morrem no final levou 5 estrelas suas; este também é jovem adulto, lgbt / gls.", "c": "#439285", "k": 0.66}]}, {"n": "Mais de Stephenie Meyer", "b": [{"e": 616886, "t": "A Química", "a": "Stephenie Meyer", "p": 496, "m": 3.8, "l": 4035, "g": ["Romance"], "w": "Você deu 5 estrelas para Amanhecer e já leu 4 livros de Stephenie Meyer.", "c": "#939490", "k": 0.673}, {"e": 1193834, "t": "Sol da Meia-Noite (Crepúsculo #5)", "a": "Stephenie Meyer", "p": 736, "m": 4.2, "l": 34918, "g": ["Fantasia", "Romance"], "w": "Você deu 5 estrelas para Amanhecer e já leu 4 livros de Stephenie Meyer.", "c": "#1f110f", "k": 0.697}, {"e": 538836, "t": "Vida e Morte", "a": "Stephenie Meyer", "p": 391, "m": 3.8, "l": 9147, "g": ["Romance", "Fantasia"], "w": "Você deu 5 estrelas para Amanhecer e já leu 4 livros de Stephenie Meyer.", "c": "#312f26", "k": 0.623}, {"e": 561020, "t": "A Breve Segunda Vida de Bree Tanner", "a": "Stephenie Meyer", "p": 191, "m": 3.7, "l": 540, "g": ["Línguas Estrangeiras"], "w": "Você deu 5 estrelas para Amanhecer e já leu 4 livros de Stephenie Meyer.", "c": "#e3dede", "k": 0.669}, {"e": 77563, "t": "Amanhecer 1.5", "a": "Stephenie Meyer", "p": 53, "m": 4, "l": 655, "g": ["Julia G."], "w": "Você deu 5 estrelas para Amanhecer e já leu 4 livros de Stephenie Meyer.", "c": "#252427", "k": 0.722}]}, {"n": "Mais de Nana Pauvolih", "b": [{"e": 406525, "t": "Tudo Por Ele", "a": "Nana Pauvolih", "p": 186, "m": 3.8, "l": 1971, "g": ["Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#998c81", "k": 0.694}, {"e": 438697, "t": "Proibida (Série Segredos #1)", "a": "Nana Pauvolih", "p": 380, "m": 4, "l": 2013, "g": ["Erótico", "Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#bb9e88", "k": 0.664}, {"e": 429251, "t": "Redenção Pelo Amor (Trilogia Redenção #3)", "a": "Nana Pauvolih", "p": 580, "m": 4.4, "l": 2442, "g": ["Erótico", "Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#8c898d", "k": 0.66}, {"e": 773023, "t": "Além do Olhar", "a": "Nana Pauvolih", "p": 753, "m": 4.3, "l": 2964, "g": ["Romance", "Erótico"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#554c47", "k": 0.683}, {"e": 424502, "t": "Redenção e Submissão (Redenção #2)", "a": "Nana Pauvolih", "p": 440, "m": 4.2, "l": 3058, "g": ["Erótico", "Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#4d474c", "k": 0.66}, {"e": 887794, "t": "O dia em que você chegou", "a": "Nana Pauvolih", "p": 576, "m": 4.3, "l": 1915, "g": ["Erótico", "Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#bfb7a5", "k": 0.639}, {"e": 422680, "t": "Redenção de Um Cafajeste (Redenção #1)", "a": "Nana Pauvolih", "p": 480, "m": 4, "l": 5562, "g": ["Erótico", "Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#392f3d", "k": 0.66}, {"e": 757240, "t": "Ferida (Série Segredos #1)", "a": "Nana Pauvolih", "p": 352, "m": 4, "l": 3209, "g": ["Erótico", "Romance"], "w": "Você já leu 2 livros de Nana Pauvolih.", "c": "#8c736b", "k": 0.694}]}, {"n": "Mais de Paula Pimenta", "b": [{"e": 853365, "t": "Cinderela Pop", "a": "Paula Pimenta", "p": 160, "m": 3.9, "l": 28380, "g": ["Romance"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#564e5c", "k": 0.649}, {"e": 286566, "t": "Apaixonada por Palavras", "a": "Paula Pimenta", "p": 160, "m": 3.9, "l": 7683, "g": ["Romance"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#cfa388", "k": 0.664}, {"e": 210509, "t": "Minha Vida Fora de Série (Minha Vida Fora de Série #1)", "a": "Paula Pimenta", "p": 408, "m": 4.4, "l": 95468, "g": ["Infantojuvenil", "Romance"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#8fb397", "k": 0.671}, {"e": 61559, "t": "Fani Na Terra Da Rainha (Fazendo Meu Filme #2)", "a": "Paula Pimenta", "p": 328, "m": 4.2, "l": 83620, "g": ["Infantojuvenil", "Romance"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#b06e74", "k": 0.671}, {"e": 995299, "t": "Lado B (Fazendo Meu Filme #5)", "a": "Paula Pimenta", "p": 400, "m": 4.3, "l": 15209, "g": ["Infantojuvenil", "Romance", "Jovem adulto"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#c2a24d", "k": 0.667}, {"e": 434290, "t": "Princesa Adormecida (Princesas Modernas #1)", "a": "Paula Pimenta", "p": 192, "m": 4, "l": 34355, "g": ["Fábula", "Fantasia", "Romance"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#829a5d", "k": 0.651}, {"e": 585475, "t": "Princesa das Águas (Princesas Modernas #3)", "a": "Paula Pimenta", "p": 368, "m": 4.2, "l": 20361, "g": ["Infantojuvenil"], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#debbc1", "k": 0.643}, {"e": 135428, "t": "Confissão", "a": "Paula Pimenta", "p": 80, "m": 4, "l": 4053, "g": [], "w": "Você já leu 4 livros de Paula Pimenta.", "c": "#ac9295", "k": 0.662}]}, {"n": "Mais de S.M. Silveira", "b": [{"e": 122531991, "t": "Obsessão Sangria", "a": "S.M. Silveira", "p": 490, "m": 4, "l": 6902, "g": ["Romance", "Suspense e Mistério"], "w": "Você deu 4 estrelas para O Pacto de Dalila.", "c": "#1a1314", "k": 0.712}, {"e": 122682254, "t": "Perdição Sangria: Uma Dark Romantasia com Vampiro (Vampiros de Grimvel #3)", "a": "S.M. Silveira", "p": 580, "m": 4.4, "l": 1073, "g": ["Fantasia"], "w": "Você deu 4 estrelas para O Pacto de Dalila.", "c": "#30201a", "k": 0.704}, {"e": 122609197, "t": "Devoção Sangria: Uma Dark Romantasia com Vampiro", "a": "S.M. Silveira", "p": 579, "m": 4.3, "l": 2128, "g": ["Nelci An"], "w": "Você deu 4 estrelas para O Pacto de Dalila.", "c": "#1a1b19", "k": 0.712}]}, {"n": "Mais de Adam Silvera", "b": [{"e": 12214108, "t": "O primeiro a morrer no final", "a": "Adam Silvera", "p": 544, "m": 4.3, "l": 13165, "g": ["Jovem adulto", "LGBT / GLS", "Romance"], "w": "Você deu 5 estrelas para Os dois morrem no final.", "c": "#6c7994", "k": 0.651}, {"e": 691823, "t": "Lembra Aquela Vez", "a": "Adam Silvera", "p": 336, "m": 4.1, "l": 3257, "g": ["LGBT / GLS", "Jovem adulto"], "w": "Você deu 5 estrelas para Os dois morrem no final.", "c": "#c8bcc2", "k": 0.664}, {"e": 724088, "t": "História é Tudo Que Me Deixou", "a": "Adam Silvera", "p": 336, "m": 4, "l": 6201, "g": ["Jovem adulto", "LGBT / GLS"], "w": "Você deu 5 estrelas para Os dois morrem no final.", "c": "#78915e", "k": 0.633}]}, {"n": "Porque você deu 5 estrelas para Restos Humanos", "b": [{"e": 696321, "t": "Flores Partidas", "a": "Karin Slaughter", "p": 400, "m": 4.2, "l": 13282, "g": ["Romance policial", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#a49680", "k": 0.683}, {"e": 1100899, "t": "Tríptico", "a": "Karin Slaughter", "p": 498, "m": 4.2, "l": 3102, "g": ["Crime", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#816969", "k": 0.712}, {"e": 665180, "t": "Esposa Perfeita (Will Trent #8)", "a": "Karin Slaughter", "p": 464, "m": 4, "l": 2757, "g": ["Suspense e Mistério", "Drama", "Romance policial"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#835447", "k": 0.673}, {"e": 1132759, "t": "A  Gaiola de Ouro", "a": "Camilla Läckberg", "p": 320, "m": 3.9, "l": 3613, "g": ["Crime", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#df9d8f", "k": 0.697}, {"e": 207458, "t": "Dentro do Espelho (Dublin Murder Squad #2)", "a": "Tana French", "p": 496, "m": 3.9, "l": 187, "g": ["Romance policial", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#2e291a", "k": 0.697}, {"e": 850732, "t": "Ninguém Pode Saber", "a": "Karin Slaughter", "p": 416, "m": 3.7, "l": 1766, "g": ["Crime", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#676f68", "k": 0.627}, {"e": 223054, "t": "O Cortador de Pedras (Patrik Hedström #3)", "a": "Camilla Läckberg", "p": 447, "m": 4.2, "l": 698, "g": ["Crime", "Romance policial", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#5a8da0", "k": 0.697}, {"e": 649804, "t": "O Canto dos Segredos (Dublin Murder Squad #5)", "a": "Tana French", "p": 608, "m": 3.7, "l": 171, "g": ["Crime", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#a08368", "k": 0.697}, {"e": 174451, "t": "Gritos do Passado (Patrik Hedström #2)", "a": "Camilla Läckberg", "p": 368, "m": 4.1, "l": 745, "g": ["Crime", "Romance policial", "Suspense e Mistério"], "w": "Restos Humanos levou 5 estrelas suas; este também é suspense e mistério.", "c": "#716752", "k": 0.664}]}, {"n": "Porque você deu 5 estrelas para Oi, sumido", "b": [{"e": 891276, "t": "Pessoas normais", "a": "Sally Rooney", "p": 264, "m": 3.8, "l": 81277, "g": ["Romance"], "w": "Na linha de Oi, sumido, que levou 5 estrelas suas.", "c": "#beba3d", "k": 0.667}, {"e": 11955616, "t": "Belo mundo, onde você está", "a": "Sally Rooney", "p": 336, "m": 3.8, "l": 10785, "g": ["Romance"], "w": "Na linha de Oi, sumido, que levou 5 estrelas suas.", "c": "#88a4ae", "k": 0.667}, {"e": 705697, "t": "Conversas entre amigos", "a": "Sally Rooney", "p": 264, "m": 3.7, "l": 9384, "g": ["Romance"], "w": "Na linha de Oi, sumido, que levou 5 estrelas suas.", "c": "#599f97", "k": 0.641}, {"e": 731790, "t": "O Jogo do Amor/\"Ódio!\"", "a": "Sally Rooney, Sally Thorne", "p": 400, "m": 4, "l": 60143, "g": ["Romance", "Erótico"], "w": "Na linha de Oi, sumido, que levou 5 estrelas suas.", "c": "#d65a55", "k": 0.683}, {"e": 584299, "t": "Não Sou Eu, é Você", "a": "Mhairi McFarlane", "p": 480, "m": 3.8, "l": 541, "g": [], "w": "Na linha de Oi, sumido, que levou 5 estrelas suas.", "c": "#eec45f", "k": 0.664}, {"e": 422529, "t": "Desde o Primeiro Instante", "a": "Mhairi McFarlane", "p": 446, "m": 3.8, "l": 2006, "g": ["Chick-lit"], "w": "Na linha de Oi, sumido, que levou 5 estrelas suas.", "c": "#502946", "k": 0.694}]}, {"n": "Porque você deu 5 estrelas para A cabeça do santo", "b": [{"e": 607202, "t": "A máquina de fazer espanhóis", "a": "Valter Hugo Mãe", "p": 264, "m": 4.3, "l": 9063, "g": ["Romance"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#dcba19", "k": 0.676}, {"e": 429062, "t": "A desumanização", "a": "Valter Hugo Mãe", "p": 160, "m": 4.1, "l": 5620, "g": ["Romance"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#737376", "k": 0.749}, {"e": 623077, "t": "Homens imprudentemente poéticos", "a": "Valter Hugo Mãe", "p": 192, "m": 4.1, "l": 2594, "g": ["Romance"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#dbaabf", "k": 0.683}, {"e": 11923753, "t": "A extinção das abelhas", "a": "Natalia Borges Polesso", "p": 312, "m": 3.7, "l": 1239, "g": ["Romance"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#766d6f", "k": 0.667}, {"e": 891266, "t": "Controle", "a": "Natalia Borges Polesso", "p": 176, "m": 4.1, "l": 1179, "g": ["LGBT / GLS", "Romance"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#5a3e30", "k": 0.667}, {"e": 787040, "t": "O paraíso são os outros", "a": "Valter Hugo Mãe", "p": 64, "m": 4.3, "l": 9147, "g": ["Infantil", "Romance", "Contos"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#122c61", "k": 0.664}, {"e": 887053, "t": "As mais belas coisas do mundo", "a": "Valter Hugo Mãe", "p": 48, "m": 4.4, "l": 4468, "g": ["Contos"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#dbb222", "k": 0.673}, {"e": 122364240, "t": "Foi um péssimo dia", "a": "Natalia Borges Polesso", "p": 93, "m": 3.7, "l": 3207, "g": [], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#88919f", "k": 0.685}, {"e": 542958, "t": "Amora", "a": "Natalia Borges Polesso", "p": 256, "m": 4.2, "l": 3821, "g": ["Contos", "LGBT / GLS"], "w": "Na linha de A cabeça do santo, que levou 5 estrelas suas.", "c": "#634f57", "k": 0.667}]}, {"n": "Mais de Andréa del Fuego", "b": [{"e": 12203469, "t": "Os Malaquias", "a": "Andréa del Fuego", "p": 200, "m": 3.8, "l": 1196, "g": ["Romance"], "w": "Você deu 4 estrelas para A pediatra.", "c": "#616766", "k": 0.667}, {"e": 371047, "t": "As miniaturas", "a": "Andréa del Fuego", "p": 136, "m": 3.6, "l": 230, "g": ["Romance"], "w": "Você deu 4 estrelas para A pediatra.", "c": "#101211", "k": 0.667}, {"e": 49392, "t": "Sociedade da Caveira de Cristal", "a": "Andréa del Fuego", "p": 191, "m": 3.8, "l": 2292, "g": ["Infantojuvenil"], "w": "Você deu 4 estrelas para A pediatra.", "c": "#c49296", "k": 0.697}]}, {"n": "Mais de Igor Pires", "b": [{"e": 852166, "t": "Onde Dorme o Amor (Textos cruéis demais para serem lidos rapidamente #2)", "a": "Igor Pires", "p": 256, "m": 4.1, "l": 1703, "g": ["Poemas, poesias", "Romance"], "w": "Você deu 5 estrelas para Textos Cruéis Demais Para Serem Lidos Rapidamente e já leu 2 livros de Igor Pires.", "c": "#d693a0", "k": 0.654}, {"e": 11856331, "t": "Todas as coisas que eu te escreveria se pudesse (Textos cruéis demais #4)", "a": "Igor Pires", "p": 352, "m": 4, "l": 9311, "g": ["LGBT / GLS", "Poemas, poesias"], "w": "Você deu 5 estrelas para Textos Cruéis Demais Para Serem Lidos Rapidamente e já leu 2 livros de Igor Pires.", "c": "#1b2d4b", "k": 0.647}, {"e": 1127201, "t": "O fim em doses homeopáticas (Textos cruéis demais #3)", "a": "Igor Pires", "p": 304, "m": 4.2, "l": 9810, "g": ["Poemas, poesias"], "w": "Você deu 5 estrelas para Textos Cruéis Demais Para Serem Lidos Rapidamente e já leu 2 livros de Igor Pires.", "c": "#6e3b43", "k": 0.651}, {"e": 122224977, "t": "Textos para tocar cicatrizes (Textos cruéis demais #5)", "a": "Igor Pires", "p": 352, "m": 3.9, "l": 7133, "g": ["LGBT / GLS", "Poemas, poesias"], "w": "Você deu 5 estrelas para Textos Cruéis Demais Para Serem Lidos Rapidamente e já leu 2 livros de Igor Pires.", "c": "#ef9faf", "k": 0.654}, {"e": 122496704, "t": "Este é um corpo que cai mas continua dançando", "a": "Igor Pires", "p": 256, "m": 4.1, "l": 818, "g": ["Poemas, poesias"], "w": "Você deu 5 estrelas para Textos Cruéis Demais Para Serem Lidos Rapidamente e já leu 2 livros de Igor Pires.", "c": "#5e5663", "k": 0.651}]}, {"n": "Porque você deu 5 estrelas para Comunhão (Trilogia do Amor #3)", "b": [{"e": 675684, "t": "Hibisco roxo", "a": "Chimamanda Ngozi Adichie", "p": 328, "m": 4.5, "l": 19748, "g": ["Romance"], "w": "Na linha de Comunhão, que levou 5 estrelas suas.", "c": "#892a6a", "k": 0.697}, {"e": 457294, "t": "Americanah", "a": "Chimamanda Ngozi Adichie", "p": 520, "m": 4.5, "l": 12493, "g": ["Romance"], "w": "Na linha de Comunhão, que levou 5 estrelas suas.", "c": "#7784a0", "k": 0.697}, {"e": 690356, "t": "No seu pescoço", "a": "Chimamanda Ngozi Adichie", "p": 256, "m": 4.3, "l": 8296, "g": ["Contos"], "w": "Na linha de Comunhão, que levou 5 estrelas suas.", "c": "#9a7826", "k": 0.697}, {"e": 912977, "t": "O perigo de uma história única", "a": "Chimamanda Ngozi Adichie", "p": 64, "m": 4.5, "l": 10415, "g": ["Não-ficção"], "w": "Comunhão levou 5 estrelas suas; este também é não-ficção.", "c": "#bd2867", "k": 0.687}, {"e": 11924020, "t": "Cartas para minha avó", "a": "Djamila Ribeiro", "p": 200, "m": 4.5, "l": 2891, "g": ["Biografia, Autobiografia, Memórias"], "w": "Na linha de Comunhão, que levou 5 estrelas suas.", "c": "#948893", "k": 0.667}, {"e": 470328, "t": "Sejamos todos feministas", "a": "Chimamanda Ngozi Adichie", "p": 87, "m": 4.5, "l": 43883, "g": ["Ensaios", "Não-ficção", "Política"], "w": "Comunhão levou 5 estrelas suas; este também é não-ficção.", "c": "#c23917", "k": 0.697}, {"e": 771448, "t": "Quem tem medo do feminismo negro?", "a": "Djamila Ribeiro", "p": 152, "m": 4.5, "l": 8361, "g": ["Ensaios", "Filosofia", "Não-ficção"], "w": "Comunhão levou 5 estrelas suas; este também é não-ficção.", "c": "#6a2f87", "k": 0.669}, {"e": 873568, "t": "Lugar de fala (Feminismos Plurais)", "a": "Djamila Ribeiro", "p": 112, "m": 4.4, "l": 3876, "g": ["Educação", "Não-ficção", "Política"], "w": "Comunhão levou 5 estrelas suas; este também é não-ficção.", "c": "#2b2a51", "k": 0.738}, {"e": 721165, "t": "O que é lugar de fala? (Feminismos Plurais)", "a": "Djamila Ribeiro", "p": 114, "m": 4.4, "l": 3436, "g": ["Educação", "Não-ficção", "Política"], "w": "Comunhão levou 5 estrelas suas; este também é não-ficção.", "c": "#b2a3c2", "k": 0.717}]}, {"n": "Mais de Socorro Acioli", "b": [{"e": 122372278, "t": "Oração para Desaparecer", "a": "Socorro Acioli", "p": 208, "m": 4.2, "l": 31191, "g": ["Romance", "Fantasia"], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#3fb5da", "k": 0.667}, {"e": 122692165, "t": "Amar é inadiável", "a": "Socorro Acioli", "p": 205, "m": 4.1, "l": 132, "g": [], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#e7d9d2", "k": 0.683}, {"e": 124040, "t": "A Bailarina Fantasma", "a": "Socorro Acioli", "p": 182, "m": 4.2, "l": 7035, "g": [], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#7b537b", "k": 0.678}, {"e": 124046, "t": "Inventário de Segredos", "a": "Socorro Acioli", "p": 60, "m": 4.4, "l": 92, "g": ["Gilvania Santos"], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#dacbbc", "k": 0.687}, {"e": 127644, "t": "Vende-se uma família", "a": "Socorro Acioli", "p": 120, "m": 4.1, "l": 389, "g": ["Pedro Paulo Capaccia"], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#7e1919", "k": 0.687}, {"e": 454359, "t": "Emília", "a": "Socorro Acioli", "p": 96, "m": 4.2, "l": 99, "g": ["R ."], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#d82027", "k": 0.687}, {"e": 290497, "t": "É pra ler ou pra comer?", "a": "Socorro Acioli", "p": 32, "m": 3.8, "l": 32, "g": ["Sofia Rocha"], "w": "Você deu 5 estrelas para A cabeça do santo.", "c": "#cea373", "k": 0.738}]}, {"n": "Porque você deu 5 estrelas para Textos Cruéis Demais Para Serem Lidos Rapidamente", "b": [{"e": 11999379, "t": "O AMOR VEM DEPOIS", "a": "Bruno Fontes, Zack Magiezi", "p": 160, "m": 4, "l": 636, "g": ["Romance"], "w": "Na linha de Textos Cruéis Demais Para Serem Lidos Rapidamente, que levou 5 estrelas suas.", "c": "#765158", "k": 0.647}, {"e": 927018, "t": "Para o Amor que Vai Chegar", "a": "Zack Magiezi", "p": 96, "m": 4, "l": 569, "g": ["Poemas, poesias", "Romance"], "w": "Textos Cruéis Demais Para Serem Lidos Rapidamente levou 5 estrelas suas; este também é poemas, poesias.", "c": "#4d5a62", "k": 0.697}, {"e": 11688599, "t": "Meu corpo minha casa", "a": "Rupi Kaur", "p": 192, "m": 4.1, "l": 16297, "g": ["Poemas, poesias"], "w": "Textos Cruéis Demais Para Serem Lidos Rapidamente levou 5 estrelas suas; este também é poemas, poesias.", "c": "#a97a55", "k": 0.647}, {"e": 742887, "t": "O que o sol faz com as flores", "a": "Rupi Kaur", "p": 256, "m": 4.2, "l": 57094, "g": ["Não-ficção", "Poemas, poesias"], "w": "Textos Cruéis Demais Para Serem Lidos Rapidamente levou 5 estrelas suas; este também é poemas, poesias.", "c": "#181611", "k": 0.671}, {"e": 721544, "t": "Tudo nela brilha e queima", "a": "Ryane Leão", "p": 192, "m": 4, "l": 20602, "g": ["Poemas, poesias"], "w": "Textos Cruéis Demais Para Serem Lidos Rapidamente levou 5 estrelas suas; este também é poemas, poesias.", "c": "#732621", "k": 0.669}, {"e": 987244, "t": "Jamais peço desculpas por me derramar", "a": "Ryane Leão", "p": 160, "m": 4, "l": 4986, "g": ["Poemas, poesias"], "w": "Textos Cruéis Demais Para Serem Lidos Rapidamente levou 5 estrelas suas; este também é poemas, poesias.", "c": "#5093a3", "k": 0.651}, {"e": 652991, "t": "Outros jeitos de usar a boca", "a": "Rupi Kaur", "p": 208, "m": 4.1, "l": 98166, "g": ["Poemas, poesias"], "w": "Textos Cruéis Demais Para Serem Lidos Rapidamente levou 5 estrelas suas; este também é poemas, poesias.", "c": "#392e2b", "k": 0.667}, {"e": 122564496, "t": "Ninguém pode parar uma mulher ventania (Planeta)", "a": "Ryane Leão", "p": 192, "m": 4.2, "l": 245, "g": ["Não-ficção"], "w": "Na linha de Textos Cruéis Demais Para Serem Lidos Rapidamente, que levou 5 estrelas suas.", "c": "#b08850", "k": 0.685}, {"e": 122315406, "t": "A gente se vê na Parada", "a": "Abdi Nazemian, Ariel F. Hitz, Mariana Chazanas, Pedro Rhuas, Ryane Leão", "p": 272, "m": 4.2, "l": 451, "g": ["Contos", "LGBT / GLS"], "w": "Na linha de Textos Cruéis Demais Para Serem Lidos Rapidamente, que levou 5 estrelas suas.", "c": "#8b7363", "k": 0.647}]}, {"n": "Porque você deu 5 estrelas para Suicidas", "b": [{"e": 983335, "t": "Mulheres empilhadas", "a": "Patrícia Melo", "p": 240, "m": 4.3, "l": 1387, "g": ["Romance"], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#e4e1de", "k": 0.678}, {"e": 4468, "t": "Inferno", "a": "Patrícia Melo", "p": 379, "m": 4, "l": 869, "g": ["Crime", "Romance"], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#d45f2d", "k": 0.667}, {"e": 674924, "t": "O escravo de capela", "a": "Marcos DeBrito", "p": 288, "m": 4.3, "l": 702, "g": [], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#3f3130", "k": 0.683}, {"e": 748681, "t": "A Casa dos Pesadelos", "a": "Marcos DeBrito", "p": 144, "m": 3.6, "l": 3730, "g": ["Terror"], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#4e5869", "k": 0.627}, {"e": 389861, "t": "À sombra da lua", "a": "Marcos DeBrito", "p": 288, "m": 4.3, "l": 373, "g": ["Terror"], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#424236", "k": 0.687}, {"e": 930412, "t": "Vozes do Joelma", "a": "Marcos DeBrito, Marcus Barcelos, Rodrigo de Oliveira, Tiago Toy, Victor Bonini", "p": 288, "m": 3.9, "l": 974, "g": [], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#793e34", "k": 0.669}, {"e": 4464, "t": "O Matador", "a": "Patrícia Melo", "p": 208, "m": 3.8, "l": 1478, "g": ["Matheus Petris"], "w": "Na linha de Suicidas, que levou 5 estrelas suas.", "c": "#7d3d58", "k": 0.664}]}, {"n": "Mais de Ilana Casoy", "b": [{"e": 696584, "t": "Arquivos - Serial Killers (CrimeScene)", "a": "Ilana Casoy", "p": 720, "m": 4.5, "l": 4078, "g": [], "w": "Você deu 4,5 estrelas para Bom dia, Verônica.", "c": "#bfbfbf", "k": 0.687}, {"e": 2069, "t": "O Quinto Mandamento", "a": "Ilana Casoy", "p": 191, "m": 4.2, "l": 2712, "g": [], "w": "Você deu 4,5 estrelas para Bom dia, Verônica.", "c": "#3f2a20", "k": 0.669}, {"e": 635591, "t": "Casos de Família", "a": "Ilana Casoy", "p": 560, "m": 4.4, "l": 4979, "g": ["Crime"], "w": "Você deu 4,5 estrelas para Bom dia, Verônica.", "c": "#6a5e53", "k": 0.687}, {"e": 726515, "t": "Arquivos Serial Killers e Casos de Família", "a": "Ilana Casoy", "p": 1232, "m": 4.6, "l": 32, "g": ["Crime", "Drama", "Não-ficção"], "w": "Você deu 4,5 estrelas para Bom dia, Verônica.", "c": "#b5a8a0", "k": 1.026}, {"e": 3735, "t": "Serial Killer", "a": "Ilana Casoy, Jon Ocaso", "p": 352, "m": 4.3, "l": 6569, "g": ["Crime"], "w": "Você deu 4,5 estrelas para Bom dia, Verônica.", "c": "#591f19", "k": 0.667}, {"e": 135722, "t": "A Prova é a Testemunha", "a": "Ilana Casoy", "p": 240, "m": 4.3, "l": 1493, "g": ["Rosangela Max"], "w": "Você deu 4,5 estrelas para Bom dia, Verônica.", "c": "#272119", "k": 0.683}]}, {"n": "Mais de bell hooks", "b": [{"e": 766054, "t": "Meu crespo é de rainha", "a": "bell hooks", "p": 32, "m": 4.6, "l": 533, "g": ["Infantil"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#ccbdab", "k": 0.858}, {"e": 1009871, "t": "E eu não sou uma mulher?", "a": "bell hooks", "p": 320, "m": 4.6, "l": 1781, "g": ["Ensaios", "Não-ficção", "Política"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#b27a73", "k": 0.647}, {"e": 856104, "t": "Olhares negros", "a": "bell hooks", "p": 356, "m": 4.6, "l": 600, "g": ["Ensaios", "Não-ficção", "Sociologia"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#887645", "k": 0.608}, {"e": 821159, "t": "O feminismo é para todo mundo", "a": "bell hooks", "p": 176, "m": 4.5, "l": 8873, "g": ["Política", "Sociologia"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#753520", "k": 0.643}, {"e": 1002854, "t": "Teoria feminista (Palavras negras)", "a": "bell hooks", "p": 256, "m": 4.6, "l": 610, "g": ["Educação", "História", "Não-ficção"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#6c3943", "k": 0.645}, {"e": 451224, "t": "Ensinando a transgredir", "a": "bell hooks", "p": 288, "m": 4.7, "l": 870, "g": ["Pedagogia"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#644f4b", "k": 0.669}, {"e": 866658, "t": "Erguer a voz", "a": "bell hooks", "p": 376, "m": 4.6, "l": 312, "g": ["Ensaios", "Política"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#66345b", "k": 0.707}, {"e": 11608280, "t": "Ensinando pensamento crítico", "a": "bell hooks", "p": 283, "m": 4.5, "l": 674, "g": ["Educação", "Ensaios", "Filosofia"], "w": "Você deu 5 estrelas para Comunhão e já leu 2 livros de bell hooks.", "c": "#a76d41", "k": 0.643}]}], "pacotes": [["capas-1.json", 1238882], ["capas-2.json", 1673094], ["capas-3.json", 1551071]]};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const D = window.DATA;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = n => Number(n || 0).toLocaleString('pt-BR');
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+$('#quando').textContent = D.quando;
+$('#chips').innerHTML = `<span class="chip"><b>${D.lidos.length}</b> lidos</span><span class="chip"><b>${fmtN(D.paginas)}</b> páginas</span><span class="chip"><b>${D.secoes.reduce((a, s) => a + s.b.length, 0)}</b> recomendados</span>`;
+
+if (!window.THREE || !(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })()) {
+  $('#cargaTxt').textContent = 'Este navegador não consegue desenhar a cena em 3D (WebGL desligado).';
+  throw new Error('sem webgl');
+}
+
+/* ---------- renderer, cena, câmera ---------- */
+const cv = $('#cena');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+renderer.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+const FUNDO = new THREE.Color('#1a0f0a');
+scene.background = FUNDO;
+scene.fog = new THREE.FogExp2(FUNDO, 0.1);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 80);
+camera.rotation.order = 'YXZ';
+
+scene.add(new THREE.HemisphereLight(0xffcf9a, 0x2a160c, 0.62));
+const vela = new THREE.PointLight(0xffa954, 1.35, 16, 1.3); vela.position.set(0, 1.4, 0); scene.add(vela);
+const vela2 = new THREE.PointLight(0xff9a4a, 0.6, 12, 1.6); vela2.position.set(0, -3, 0); scene.add(vela2);
+
+/* ---------- texturas pintadas ---------- */
+function tela(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+function texDe(c, rep) { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+function madeira(base, veio) {
+  const [c, x] = tela(256, 512); x.fillStyle = base; x.fillRect(0, 0, 256, 512);
+  for (let i = 0; i < 70; i++) { x.strokeStyle = veio; x.globalAlpha = .08 + Math.random() * .12; x.lineWidth = 1 + Math.random() * 3; const X = Math.random() * 256; x.beginPath(); x.moveTo(X, 0); x.bezierCurveTo(X + 10 - Math.random() * 20, 170, X + 10 - Math.random() * 20, 340, X + 6 - Math.random() * 12, 512); x.stroke(); }
+  x.globalAlpha = .18; for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#000' : '#fff'; x.fillRect(i * 32, 0, 1.5, 512); }
+  return c;
+}
+const grad3 = (() => { const d = new Uint8Array([90, 170, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.LuminanceFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const toon = (cor, map) => new THREE.MeshToonMaterial({ color: cor, gradientMap: grad3, map: map || null });
+const matParede = new THREE.MeshLambertMaterial({ map: texDe(madeira('#3b2416', '#120804'), [26, 18]), side: THREE.BackSide });
+const matTabua = toon(0x8a5a36, texDe(madeira('#9a6a42', '#3a2212'), [1, .25]));
+const matPilar = toon(0x6b4129, texDe(madeira('#7a4b2e', '#2a150a'), [1, 20]));
+const matPapel = new THREE.MeshLambertMaterial({ color: 0xf1e4c8 });
+const matLombo = new THREE.MeshLambertMaterial({ color: 0x5a3a26 });
+
+function brilho() { const [c, x] = tela(128, 128); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,236,190,1)'); g.addColorStop(.25, 'rgba(255,190,100,.55)'); g.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+const texBrilho = brilho();
+
+/* ---------- geometria do poço ---------- */
+const R = 6.2, ROW = 0.62, BH = 0.44, COL = 0.47;
+const P = (th, y, r = R) => new THREE.Vector3(r * Math.sin(th), y, -r * Math.cos(th));
+const olharCentro = (o, th) => { o.rotation.set(0, -th, 0); };
+
+const parede = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.22, R + 0.22, 90, 72, 1, true), matParede); scene.add(parede);
+
+// passarela redonda onde a pessoa está
+{
+  const piso = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.1, 0.14, 48), toon(0x5c3a24, texDe(madeira('#6e4528', '#2a150a'), [4, 1])));
+  piso.position.y = -1.66; scene.add(piso);
+  const [tc, tx] = tela(512, 512); const g = tx.createRadialGradient(256, 256, 40, 256, 256, 250); g.addColorStop(0, '#7a2f2a'); g.addColorStop(.7, '#5a1f22'); g.addColorStop(.72, '#d6a75a'); g.addColorStop(.76, '#5a1f22'); g.addColorStop(1, '#3e1416'); tx.fillStyle = g; tx.beginPath(); tx.arc(256, 256, 250, 0, 7); tx.fill();
+  tx.strokeStyle = 'rgba(214,167,90,.55)'; tx.lineWidth = 4; for (let i = 0; i < 12; i++) { tx.beginPath(); tx.ellipse(256, 256, 120, 40, i * Math.PI / 6, 0, 7); tx.stroke(); }
+  const tapete = new THREE.Mesh(new THREE.CircleGeometry(0.95, 48), new THREE.MeshLambertMaterial({ map: texDe(tc), color: 0x9a8a80 })); tapete.rotation.x = -Math.PI / 2; tapete.position.y = -1.585; scene.add(tapete);
+  const gr = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.035, 8, 64), toon(0xb8873e)); gr.rotation.x = Math.PI / 2; gr.position.y = -0.66; scene.add(gr);
+  const bal = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.92, 6), toon(0xa97a38), 36);
+  const m = new THREE.Matrix4(); for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; m.makeTranslation(1.22 * Math.cos(a), -1.12, 1.22 * Math.sin(a)); bal.setMatrixAt(i, m); } scene.add(bal);
+}
+
+/* ---------- layout: torre dos lidos + baias dos recomendados ---------- */
+const NC = 9, passo = COL / R, ORDEM = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+const meiaTorre = (NC / 2) * passo + 0.06;
+const livros = [];   // {d, tipo, th, y, k, mesh}
+D.lidos.forEach((d, i) => { const row = Math.floor(i / NC), k = ORDEM[i % NC]; livros.push({ d, tipo: 'lido', th: k * passo, y: -row * ROW }); });
+const rowsLidos = Math.ceil(D.lidos.length / NC);
+
+const secs = D.secoes, nBaias = Math.ceil(secs.length / 2);
+const ini = meiaTorre + 0.1, fim = Math.PI * 2 - meiaTorre - 0.1, larg = (fim - ini) / nBaias;
+const baias = [];
+for (let b = 0; b < nBaias; b++) {
+  const c = ini + larg * (b + .5); baias.push({ c, a0: ini + larg * b, a1: ini + larg * (b + 1) });
+  [[secs[b * 2], 0], [secs[b * 2 + 1], 1]].forEach(([s, up]) => {
+    if (!s) return; s.th = c; s.up = up;
+    const y0 = up ? 1.36 + 2 * ROW : 0;
+    s.b.forEach((d, i) => { const row = Math.floor(i / 3), col = (i % 3) - 1; livros.push({ d, tipo: 'rec', sec: s.n, th: c + col * passo, y: y0 - row * ROW }); });
+    s.yPlaca = up ? 1.36 + 2 * ROW + 0.5 : 0.66;
+  });
+}
+
+/* tábuas e pilares */
+{
+  const tab = [], pil = [];
+  for (let r = -rowsLidos + 1 - 4; r <= 3; r++) tab.push([0, r * ROW - BH / 2 - 0.03, meiaTorre * 2 * R]);
+  baias.forEach(b => { for (let y = -14; y <= 14; y++) tab.push([b.c, y * ROW - BH / 2 - 0.03 + (y > 1 ? 0.12 : 0), (b.a1 - b.a0) * R - 0.12]); pil.push(b.a0); });
+  pil.push(-meiaTorre, meiaTorre);
+  const mt = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.045, 0.34), matTabua, tab.length);
+  const o = new THREE.Object3D();
+  tab.forEach(([th, y, w], i) => { o.position.copy(P(th, y, R - 0.05)); olharCentro(o, th); o.scale.set(w, 1, 1); o.updateMatrix(); mt.setMatrixAt(i, o.matrix); });
+  scene.add(mt);
+  const mp = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 60, 0.42), matPilar, pil.length);
+  pil.forEach((th, i) => { o.position.copy(P(th, 0, R - 0.02)); olharCentro(o, th); o.scale.set(1, 1, 1); o.updateMatrix(); mp.setMatrixAt(i, o.matrix); });
+  scene.add(mp);
+  // capitéis dourados nos pilares (onde as corujas pousam)
+  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.08, 0.5), toon(0xc9963f), pil.length);
+  pil.forEach((th, i) => { o.position.copy(P(th, 3.42, R - 0.08)); olharCentro(o, th); o.updateMatrix(); cap.setMatrixAt(i, o.matrix); });
+  scene.add(cap);
+  window.__pilares = pil;
+}
+
+/* lombadas de enchimento: a biblioteca continua para cima e para baixo */
+{
+  const PAL = ['#5a1f1f', '#1f3a2b', '#2a2946', '#6a4a1c', '#3c2034', '#17323d', '#74532a', '#4a2c16', '#6a2f1e', '#2b3b1d', '#8b6b3b', '#3a1712'].map(c => new THREE.Color(c));
+  const itens = [];
+  baias.forEach(b => {
+    const w = (b.a1 - b.a0) * R - 0.3;
+    for (let y = -14; y <= 14; y++) {
+      if (y >= -2 && y <= 5) continue;
+      const yy = y * ROW + (y > 1 ? 0.12 : 0);
+      let x = -w / 2;
+      while (x < w / 2 - 0.05) { const lw = 0.045 + Math.random() * 0.05, lh = 0.28 + Math.random() * 0.16; if (Math.random() < .06) { x += 0.12; continue; } itens.push([b.c + (x + lw / 2) / R, yy - BH / 2 + lh / 2 - 0.01, lw, lh]); x += lw + 0.004; }
+    }
+  });
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.26), new THREE.MeshLambertMaterial(), itens.length);
+  const o = new THREE.Object3D();
+  itens.forEach(([th, y, w, h], i) => { o.position.copy(P(th, y, R - 0.12)); olharCentro(o, th); o.rotation.z = (Math.random() - .5) * 0.04; o.scale.set(w, h, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, PAL[(Math.random() * PAL.length) | 0]); });
+  scene.add(im);
+}
+
+/* plaquinhas */
+function placa(txt, sub, w, h) {
+  const W = 1024, H = Math.round(W * h / w); const [c, x] = tela(W, H);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#24453a'); g.addColorStop(1, '#16302a'); x.fillStyle = g;
+  const rr = 26; x.beginPath(); x.roundRect ? x.roundRect(6, 6, W - 12, H - 12, rr) : x.rect(6, 6, W - 12, H - 12); x.fill();
+  x.strokeStyle = '#d9a956'; x.lineWidth = 6; x.stroke(); x.lineWidth = 2; x.strokeStyle = 'rgba(217,169,86,.6)'; x.strokeRect(22, 22, W - 44, H - 44);
+  x.fillStyle = '#f0cf86'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  let fs = 66; const linhas = () => { x.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`; const ws = txt.split(' '), L = ['']; ws.forEach(w => { const t = (L[L.length - 1] + ' ' + w).trim(); if (x.measureText(t).width > W - 110 && L[L.length - 1]) L.push(w); else L[L.length - 1] = t; }); return L; };
+  let L = linhas(); const maxL = sub ? 2 : 3; while ((L.length > maxL || L.length * fs * 1.05 > H - (sub ? 110 : 60)) && fs > 28) { fs -= 3; L = linhas(); }
+  const tot = L.length * fs * 1.05 + (sub ? 46 : 0); let y = H / 2 - tot / 2 + fs * .55;
+  L.forEach(l => { x.fillText(l, W / 2, y); y += fs * 1.05; });
+  if (sub) { x.font = 'italic 500 38px "Cormorant Garamond", Georgia, serif'; x.fillStyle = 'rgba(240,207,134,.8)'; x.fillText(sub, W / 2, y + 10); }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: texDe(c), transparent: true, fog: true })); return m;
+}
+const placas = [];
+function porPlacas() {
+  placas.forEach(p => scene.remove(p)); placas.length = 0;
+  secs.forEach(s => { if (s.th == null) return; const w = (larg * R) - 0.28; const p = placa(s.n, '', w, 0.34); p.position.copy(P(s.th, s.yPlaca, R - 0.2)); olharCentro(p, s.th); scene.add(p); placas.push(p); });
+  const t = placa('Meus lidos', `${D.lidos.length} livros · ${fmtN(D.paginas)} páginas · o mais recente no centro`, meiaTorre * 2 * R - 0.3, 0.42);
+  t.position.copy(P(0, ROW * 1.05, R - 0.2)); scene.add(t); placas.push(t);
+  [2, 3].forEach(r => { const p = placa('próximas leituras', '', 1.3, 0.2); p.material.opacity = .55; p.position.copy(P(0, r * ROW, R - 0.2)); scene.add(p); placas.push(p); });
+}
+
+/* ---------- livros ---------- */
+const matsCapa = [];
+function capaDesenhada(d) {
+  const [c, x] = tela(256, Math.round(256 / (d.k || .68)));
+  x.fillStyle = d.c || '#5a3a26'; x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = 'rgba(240,207,134,.7)'; x.lineWidth = 4; x.strokeRect(14, 14, c.width - 28, c.height - 28);
+  x.fillStyle = '#f6ead6'; x.textAlign = 'center'; x.font = '700 30px "Cormorant Garamond", serif';
+  quebra(x, d.t, 200).slice(0, 5).forEach((l, i) => x.fillText(l, 128, 90 + i * 32));
+  x.font = 'italic 22px Lora, serif'; x.fillText(d.a.slice(0, 24), 128, c.height - 40);
+  return c;
+}
+livros.forEach((L, i) => {
+  const k = Math.min(.78, Math.max(.56, L.d.k || .68)), w = BH * k;
+  const capa = new THREE.MeshLambertMaterial({ color: new THREE.Color(L.d.c || '#6b5444') });
+  const geo = new THREE.BoxGeometry(w, BH, 0.055);
+  const m = new THREE.Mesh(geo, [matPapel, matLombo, matPapel, matPapel, capa, matLombo]);
+  m.position.copy(P(L.th, L.y, R - 0.2 + (Math.random() * 0.02))); olharCentro(m, L.th);
+  m.rotation.z = (Math.random() - .5) * 0.03; m.userData.i = i;
+  scene.add(m); L.mesh = m; L.capa = capa; L.w = w;
+});
+const meshes = livros.map(l => l.mesh);
+
+/* ---------- capas: pacotes carregados aos poucos, textura só quando entra na vista ---------- */
+const CAPAS = {}; let pacotesOk = 0;
+async function baixarPacotes() {
+  const tot = D.pacotes.reduce((a, p) => a + p[1], 0); let rec = 0;
+  for (const [nome] of D.pacotes) {
+    try {
+      const r = await fetch(nome); const rd = r.body && r.body.getReader ? r.body.getReader() : null; let txt = '';
+      if (rd) { const dec = new TextDecoder(); for (;;) { const { done, value } = await rd.read(); if (done) break; rec += value.length; txt += dec.decode(value, { stream: true }); prog(rec / tot); } }
+      else { txt = await r.text(); rec += txt.length; prog(rec / tot); }
+      Object.assign(CAPAS, JSON.parse(txt));
+    } catch (e) { console.warn('pacote', nome, e); }
+    pacotesOk++;
+    if (pacotesOk === 1) pronto();
+    $('#maiscapas').textContent = pacotesOk < D.pacotes.length ? `carregando capas… ${Math.round(rec / tot * 100)}%` : '';
+  }
+  livros.forEach(L => { if (!CAPAS[L.d.e] && !L.tex) { L.tex = 1; aplicarTex(L, texDe(capaDesenhada(L.d))); } });
+}
+function prog(f) { $('#barra i').style.width = Math.round(f * 100) + '%'; if (pacotesOk) $('#maiscapas').textContent = `carregando capas… ${Math.round(f * 100)}%`; }
+function aplicarTex(L, t) { L.capa.map = t; L.capa.color.set(0xfff3e2); L.capa.needsUpdate = true; L.mapa = t; }
+let fila = 0;
+function carregarVisiveis() {
+  const yaw = estado.yaw, pit = estado.pitch, hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + 0.55, vf = camera.fov * Math.PI / 360 + 0.45;
+  let n = 0;
+  for (const L of livros) {
+    if (L.tex || !CAPAS[L.d.e]) continue;
+    let dth = Math.atan2(Math.sin(L.th - yaw), Math.cos(L.th - yaw)); if (Math.abs(dth) > hf) continue;
+    if (Math.abs(Math.atan2(L.y, R) - pit) > vf) continue;
+    L.tex = 1; n++; fila++;
+    const img = new Image(); img.onload = () => { const t = new THREE.Texture(img); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; aplicarTex(L, t); fila--; }; img.onerror = () => { fila--; aplicarTex(L, texDe(capaDesenhada(L.d))); };
+    img.src = 'data:image/webp;base64,' + CAPAS[L.d.e];
+    if (n >= 30) break;
+  }
+}
+
+/* ---------- velas, poeira, livros voando, corujas ---------- */
+const velas = [];
+{
+  const corpo = new THREE.CylinderGeometry(0.025, 0.028, 0.2, 8), mc = new THREE.MeshLambertMaterial({ color: 0xf3e6cc, emissive: 0x3a2410 });
+  const sm = new THREE.SpriteMaterial({ map: texBrilho, color: 0xffd08a, blending: THREE.AdditiveBlending, depthWrite: false, fog: true });
+  for (let i = 0; i < 46; i++) {
+    const g = new THREE.Group(); const c = new THREE.Mesh(corpo, mc); g.add(c);
+    const f = new THREE.Sprite(sm); f.scale.set(.26, .34, 1); f.position.y = .16; g.add(f);
+    const a = Math.random() * Math.PI * 2, r = 1.8 + Math.random() * 3, y = (Math.random() < .55 ? 2.9 + Math.random() * 9 : -3.4 - Math.random() * 8);
+    g.position.set(r * Math.sin(a), y, -r * Math.cos(a)); g.userData = { y, f: Math.random() * 6, fl: f }; scene.add(g); velas.push(g);
+  }
+}
+const po = (() => {
+  const n = 260, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 7, r = Math.random() * 5.6; p[i * 3] = r * Math.sin(a); p[i * 3 + 1] = -6 + Math.random() * 14; p[i * 3 + 2] = -r * Math.cos(a); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pt = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.035, map: texBrilho, color: 0xffd9a0, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(pt); return pt;
+})();
+const voadores = [];
+{
+  const cores = [0x7a2f2a, 0x2f4a3a, 0x3b3a5c, 0x8a6a3a, 0x4e2f45];
+  for (let i = 0; i < 5; i++) {
+    const g = new THREE.Group(), mc = toon(cores[i]);
+    const miolo = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.3, 0.2), matPapel); g.add(miolo);
+    const asas = [-1, 1].map(s => { const p = new THREE.Group(); const c = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.32, 0.22), mc); c.position.z = 0.11 * s; p.add(c); const pg = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.29, 0.2), matPapel); pg.position.set(0.01, 0, 0.1 * s); p.add(pg); g.add(p); return p; });
+    g.userData = { asas, r: 2.6 + Math.random() * 1.6, y: 3.2 + Math.random() * 3.5, v: (.12 + Math.random() * .1) * (i % 2 ? 1 : -1), a: Math.random() * 7, f: Math.random() * 6 };
+    scene.add(g); voadores.push(g);
+  }
+}
+const corujas = [];
+function coruja(cor) {
+  const g = new THREE.Group(), pena = toon(cor), barriga = toon(0xe8d3a8), bico = toon(0xd99a3a);
+  const corpo = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), pena); corpo.scale.set(.15, .19, .13); corpo.position.y = .19; g.add(corpo);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), barriga); b.scale.set(.1, .13, .05); b.position.set(0, .17, .1); g.add(b);
+  const cab = new THREE.Group(); cab.position.y = .4; g.add(cab);
+  const ca = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), pena); ca.scale.set(.14, .12, .12); cab.add(ca);
+  const olhos = [], palp = [];
+  [-1, 1].forEach(s => {
+    const disco = new THREE.Mesh(new THREE.CircleGeometry(.055, 20), toon(0xf4ead0)); disco.position.set(.055 * s, .01, .112); cab.add(disco);
+    const ir = new THREE.Mesh(new THREE.CircleGeometry(.033, 20), new THREE.MeshBasicMaterial({ color: 0xf0a92a })); ir.position.set(.055 * s, .01, .114); cab.add(ir);
+    const pu = new THREE.Mesh(new THREE.CircleGeometry(.018, 16), new THREE.MeshBasicMaterial({ color: 0x140b05 })); pu.position.set(.055 * s, .01, .116); cab.add(pu);
+    const pa = new THREE.Mesh(new THREE.CircleGeometry(.058, 20, 0, Math.PI), pena); pa.position.set(.055 * s, .01, .118); pa.scale.y = 0.01; cab.add(pa); palp.push(pa);
+    const ore = new THREE.Mesh(new THREE.ConeGeometry(.03, .09, 8), pena); ore.position.set(.085 * s, .11, 0); ore.rotation.z = -.35 * s; cab.add(ore);
+  });
+  const bi = new THREE.Mesh(new THREE.ConeGeometry(.018, .05, 8), bico); bi.rotation.x = Math.PI / 2 + .5; bi.position.set(0, -.03, .125); cab.add(bi);
+  const asas = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(.13 * s, .3, 0); const a = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), pena); a.scale.set(.04, .15, .1); a.position.y = -.12; p.add(a); g.add(p); return p; });
+  g.userData = { cab, palp, asas, t: Math.random() * 5 };
+  return g;
+}
+{
+  const pil = window.__pilares, escolhas = [pil[0], pil[Math.floor(pil.length / 2)], pil[pil.length - 1], pil[Math.floor(pil.length / 3)]];
+  escolhas.forEach((th, i) => { const c = coruja([0x8a6a4a, 0x6b5340, 0x9c8264, 0x5e4a3a][i]); c.position.copy(P(th, 3.46, R - 0.16)); olharCentro(c, th); c.rotation.y += Math.PI; scene.add(c); corujas.push(c); });
+}
+
+/* ---------- controle da câmera ---------- */
+const estado = { yaw: 0, pitch: 0.02, tyaw: 0, tpitch: 0.02, fov: 62, tfov: 62 };
+const ptrs = new Map(); let arr = null, pinca = 0, dicaVista = false;
+function tamanho() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  estado.base = w < 600 ? 70 : 62; if (!estado.mexeuFov) estado.tfov = estado.base; camera.updateProjectionMatrix();
+}
+addEventListener('resize', tamanho); tamanho();
+if (innerWidth < 600) { estado.pitch = estado.tpitch = -0.2; }
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) arr = { x: e.clientX, y: e.clientY, t: performance.now(), mov: 0 };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinca = Math.hypot(a.x - b.x, a.y - b.y); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinca) { zoom((pinca - d) * 0.12); } pinca = d; if (arr) arr.mov = 99; return; }
+  if (!arr || livroAberto) return;
+  arr.mov += Math.abs(dx) + Math.abs(dy); if (arr.mov > 4) cv.classList.add('arrastando');
+  const k = 0.0042 * estado.fov / 62;
+  estado.tyaw -= dx * k; estado.tpitch = Math.max(-1.2, Math.min(1.2, estado.tpitch + dy * k));
+  if (!dicaVista && arr.mov > 40) { dicaVista = true; $('#dica').classList.add('some'); }
+});
+const fimPtr = e => {
+  const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); cv.classList.remove('arrastando');
+  if (ptrs.size < 2) pinca = 0;
+  if (arr && p && ptrs.size === 0) { if (arr.mov < 7 && performance.now() - arr.t < 500) tocar(e.clientX, e.clientY); arr = null; }
+};
+cv.addEventListener('pointerup', fimPtr); cv.addEventListener('pointercancel', fimPtr);
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY * 0.03); }, { passive: false });
+function zoom(d) { estado.mexeuFov = true; estado.tfov = Math.max(26, Math.min(78, estado.tfov + d)); }
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape' && livroAberto) return fecharLivro();
+  if (livroAberto) return;
+  const m = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, .14], ArrowDown: [0, -.14] }[e.key];
+  if (m) { e.preventDefault(); estado.tyaw += m[0]; estado.tpitch = Math.max(-1.2, Math.min(1.2, estado.tpitch + m[1])); }
+  if (e.key === '+' || e.key === '=') zoom(-4); if (e.key === '-') zoom(4);
+});
+function irPara(yaw, pitch, fov) {
+  const d = Math.atan2(Math.sin(yaw - estado.tyaw), Math.cos(yaw - estado.tyaw));
+  estado.tyaw += d; estado.tpitch = pitch; if (fov) { estado.tfov = fov; estado.mexeuFov = true; }
+  if (reduz) { estado.yaw = estado.tyaw; estado.pitch = estado.tpitch; }
+}
+$('#centro').onclick = () => { if (livroAberto) fecharLivro(); estado.mexeuFov = false; irPara(0, innerWidth < 600 ? -0.2 : 0.02, estado.base); };
+
+/* ---------- escolher e abrir um livro ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function tocar(x, y) {
+  if (livroAberto) return;
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObjects(meshes, false)[0]; if (h && h.distance < 9) abrirLivro(livros[h.object.userData.i]);
+}
+let SIN = null, livroAberto = null;
+async function sinopses() { if (SIN) return SIN; try { SIN = await fetch('sin.json').then(r => r.json()); } catch (e) { SIN = {}; } return SIN; }
+function quebra(x, txt, w) { const ws = String(txt || '').split(/\s+/), L = ['']; ws.forEach(p => { const t = (L[L.length - 1] + ' ' + p).trim(); if (x.measureText(t).width > w && L[L.length - 1]) L.push(p); else L[L.length - 1] = t; }); return L; }
+function estrelas(x, cx, y, nota, tam) {
+  const n = Math.round((nota || 0) * 2) / 2;
+  for (let i = 0; i < 5; i++) {
+    const X = cx + (i - 2) * tam * 1.15; const cheio = n >= i + 1 ? 1 : n >= i + .5 ? .5 : 0;
+    const path = () => { x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? tam * .22 : tam * .5, a = -Math.PI / 2 + k * Math.PI / 5; x.lineTo(X + r * Math.cos(a), y + r * Math.sin(a)); } x.closePath(); };
+    path(); x.fillStyle = '#e4d3b0'; x.fill();
+    if (cheio) { x.save(); path(); x.clip(); x.fillStyle = '#c98a1e'; x.fillRect(X - tam / 2, y - tam / 2, cheio === 1 ? tam : tam / 2, tam); x.restore(); }
+  }
+}
+function papel(x, W, H, lado) {
+  x.fillStyle = '#f3e7cf'; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(lado ? W : 0, 0, lado ? W - 120 : 120, 0); g.addColorStop(0, 'rgba(120,80,40,.28)'); g.addColorStop(1, 'rgba(120,80,40,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(110,70,30,${Math.random() * .05})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+}
+function paginaEsq(L, img) {
+  const W = 900, H = 1250, [c, x] = tela(W, H), d = L.d; papel(x, W, H, 1);
+  x.textAlign = 'center';
+  let topo = 70;
+  if (img) { const ih = 560, iw = ih * (img.width / img.height); x.save(); x.shadowColor = 'rgba(60,30,10,.45)'; x.shadowBlur = 30; x.shadowOffsetY = 12; x.drawImage(img, W / 2 - iw / 2, topo, iw, ih); x.restore(); topo += ih + 70; }
+  else topo += 120;
+  x.fillStyle = '#2b1a10'; x.font = '700 58px "Cormorant Garamond", Georgia, serif';
+  const tl = quebra(x, d.t, W - 140).slice(0, 3); tl.forEach((l, i) => x.fillText(l, W / 2, topo + i * 60)); topo += tl.length * 60 + 4;
+  x.font = 'italic 34px Lora, Georgia, serif'; x.fillStyle = '#6a4a30'; x.fillText(d.a, W / 2, topo); topo += 70;
+  if (L.tipo === 'lido') {
+    if (d.r) { estrelas(x, W / 2, topo, d.r, 50); x.font = '28px Lora, serif'; x.fillStyle = '#6a4a30'; x.fillText(`sua nota: ${String(d.r).replace('.', ',')}`, W / 2, topo + 60); }
+    else { x.font = 'italic 30px Lora, serif'; x.fillStyle = '#6a4a30'; x.fillText('você não deu nota no Skoob', W / 2, topo + 10); }
+  } else {
+    estrelas(x, W / 2, topo, d.m, 50); x.font = '28px Lora, serif'; x.fillStyle = '#6a4a30'; x.fillText(`média no Skoob: ${String(d.m).replace('.', ',')} · ${fmtN(d.l)} leitores`, W / 2, topo + 60);
+  }
+  return c;
+}
+function quando(f) { if (!f) return 'sem data de leitura no Skoob'; const [a, m] = f.split('-'); return `lido em ${MESES[+m - 1]} de ${a}`; }
+function paginaDir(L, sin) {
+  const W = 900, H = 1250, [c, x] = tela(W, H), d = L.d; papel(x, W, H, 0);
+  const M = 80; let y = 110; x.textAlign = 'left';
+  x.fillStyle = '#8a5a22'; x.font = 'italic 600 40px "Cormorant Garamond", serif'; x.fillText(L.tipo === 'lido' ? 'Da minha estante' : 'Recomendado para mim', M, y); y += 26;
+  x.strokeStyle = 'rgba(138,90,34,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(M, y); x.lineTo(W - M, y); x.stroke(); y += 50;
+  const fim = L.tipo === 'rec' ? H - 330 : H - 200;
+  x.fillStyle = '#2b1a10'; x.font = '30px Lora, Georgia, serif';
+  const ls = quebra(x, sin || 'Sem sinopse no Skoob.', W - 2 * M), lh = 44, max = Math.floor((fim - y) / lh);
+  ls.slice(0, max).forEach((l, i) => { let t = l; if (i === max - 1 && ls.length > max) t = l.replace(/\s*\S*$/, '') + '…'; x.fillText(t, M, y + i * lh); });
+  y = fim + 10;
+  if (L.tipo === 'rec') {
+    x.fillStyle = 'rgba(201,138,30,.14)'; x.fillRect(M - 20, y, W - 2 * M + 40, 190);
+    x.fillStyle = '#8a5a22'; x.font = 'italic 600 34px "Cormorant Garamond", serif'; x.fillText('Por que está aqui', M, y + 48);
+    x.fillStyle = '#2b1a10'; x.font = '28px Lora, serif'; quebra(x, d.w, W - 2 * M).slice(0, 3).forEach((l, i) => x.fillText(l, M, y + 92 + i * 38));
+    y += 220;
+  } else {
+    x.fillStyle = '#6a4a30'; x.font = 'italic 28px Lora, serif';
+    x.fillText(quando(d.f) + (d.p ? ` · ${fmtN(d.p)} páginas` : ''), M, y + 20);
+    if (d.g && d.g.length) x.fillText(d.g.join(' · '), M, y + 62);
+    y += 110;
+  }
+  x.fillStyle = '#8a5a22'; x.font = '600 30px Lora, serif'; x.textAlign = 'right'; x.fillText('abrir no Skoob ↗', W - M, H - 60);
+  return c;
+}
+const escuro = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x0c0603, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+escuro.renderOrder = 5; scene.add(escuro);
+let anim = [];
+function tween(dur, fn, fim) { anim.push({ t0: performance.now(), dur: reduz ? 1 : dur, fn, fim }); }
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+async function abrirLivro(L) {
+  livroAberto = L; $('#dica').classList.add('some');
+  const S = await sinopses(); const sin = S[L.d.e] || '';
+  let img = null; if (CAPAS[L.d.e]) { img = new Image(); img.src = 'data:image/webp;base64,' + CAPAS[L.d.e]; try { await img.decode(); } catch (e) { img = null; } }
+  try { await document.fonts.load('700 40px "Cormorant Garamond"'); await document.fonts.load('30px Lora'); } catch (e) {}
+  if (livroAberto !== L) return;
+  // ficha em HTML
+  const d = L.d;
+  $('#link').href = 'https://www.skoob.com.br/pt/book/' + encodeURIComponent(d.e);
+  $('#fichaTxt').innerHTML = `<h2>${esc(d.t)}</h2><p class="au">${esc(d.a)}</p>` +
+    (L.tipo === 'lido' ? `<p class="nt">${d.r ? 'Sua nota: ' + esc(String(d.r).replace('.', ',')) + ' de 5' : 'Sem nota sua no Skoob'} · ${esc(quando(d.f))}</p>` : `<p class="nt">Média no Skoob: ${esc(String(d.m).replace('.', ','))} · ${esc(fmtN(d.l))} leitores</p><p class="pq">${esc(d.w)}</p>`) +
+    `<p class="sy">${esc(sin || 'Sem sinopse no Skoob.')}</p>`;
+  $('#ficha').classList.add('on');
+
+  // livro 3D
+  const PH = 0.62, PW = PH * 0.72;
+  const g = new THREE.Group(), tex = L.mapa || texDe(capaDesenhada(d));
+  const capaM = new THREE.MeshLambertMaterial({ map: tex, color: 0xfff3e2 }), couro = toon(new THREE.Color(d.c || '#5a3a26').multiplyScalar(.7));
+  const pe = texDe(paginaEsq(L, img)), pd = texDe(paginaDir(L, sin));
+  const bloco = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.05), [matPapel, couro, matPapel, matPapel, new THREE.MeshBasicMaterial({ map: pd }), couro]);
+  bloco.position.set(PW / 2, 0, -0.03); g.add(bloco);
+  const tampa = new THREE.Group(); g.add(tampa);
+  const tm = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.012), [couro, couro, couro, couro, capaM, new THREE.MeshBasicMaterial({ map: pe })]);
+  tm.position.set(PW / 2, 0, 0.002); tampa.add(tm);
+  const lombo = new THREE.Mesh(new THREE.BoxGeometry(0.02, PH, 0.07), couro); lombo.position.set(-0.005, 0, -0.025); g.add(lombo);
+  g.renderOrder = 10; g.traverse(o => { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.fog = false; m.depthTest = true; }); o.renderOrder = 10; } });
+  scene.add(g);
+  const qf = L.mesh.getWorldQuaternion(new THREE.Quaternion());
+  const from = L.mesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(-L.w / 2, 0, 0.03).applyQuaternion(qf)); // o grupo gira pelo lombo
+  L.mesh.visible = false;
+  // destino: na frente da câmera, centralizado; no celular, um pouco acima para dar lugar à ficha
+  const tanv = Math.tan(camera.fov * Math.PI / 360), Hh = innerHeight;
+  const topoPx = $('.topo').getBoundingClientRect().bottom + 8, fimPx = Hh - 14 - $('#ficha').offsetHeight - 10;
+  const alt = Math.max(120, fimPx - topoPx), meio = (topoPx + fimPx) / 2;
+  const dist = Math.max((PW * 2) / (0.94 * 2 * tanv * camera.aspect), PH / ((alt * 0.94 / Hh) * 2 * tanv));
+  const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  const alvo = camera.position.clone().add(fw.clone().multiplyScalar(dist)).add(up.clone().multiplyScalar((1 - 2 * meio / Hh) * dist * tanv));
+  const qa = camera.quaternion.clone();
+  const s0 = (L.w / PW);
+  escuro.position.copy(camera.position).add(fw.clone().multiplyScalar(dist + 0.3)); escuro.quaternion.copy(qa);
+  L.aberto = { g, tampa, from, qf, alvo, qa, s0 };
+  g.position.copy(from); g.quaternion.copy(qf); g.scale.setScalar(s0);
+  tween(700, t => {
+    const e = ease(t); g.position.lerpVectors(from, alvo, e); g.quaternion.copy(qf).slerp(qa, e); g.scale.setScalar(s0 + (1 - s0) * e);
+    escuro.material.opacity = .62 * e; g.position.y += Math.sin(e * Math.PI) * 0.12;
+  }, () => tween(650, t => { tampa.rotation.y = -Math.PI * ease(t); }));
+}
+function fecharLivro() {
+  const L = livroAberto; if (!L || !L.aberto) { livroAberto = null; $('#ficha').classList.remove('on'); return; }
+  const { g, tampa, from, qf, alvo, qa, s0 } = L.aberto;
+  $('#ficha').classList.remove('on');
+  tween(450, t => { tampa.rotation.y = -Math.PI * (1 - ease(t)); }, () => tween(600, t => {
+    const e = ease(t); g.position.lerpVectors(alvo, from, e); g.quaternion.copy(qa).slerp(qf, e); g.scale.setScalar(1 + (s0 - 1) * e); escuro.material.opacity = .62 * (1 - e);
+  }, () => { scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); L.mesh.visible = true; L.aberto = null; livroAberto = null; }));
+}
+$('#fechar').onclick = fecharLivro;
+
+/* ---------- busca ---------- */
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const destaque = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrilho, color: 0xffd27a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+destaque.scale.set(.9, 1.1, 1); scene.add(destaque);
+let destT = 0;
+$('#q').addEventListener('input', e => {
+  const q = norm(e.target.value.trim()); const ul = $('#res');
+  if (q.length < 2) { ul.innerHTML = ''; return; }
+  const hits = livros.filter(L => norm(L.d.t + ' ' + L.d.a).includes(q)).slice(0, 10);
+  ul.innerHTML = hits.length ? hits.map(L => `<li><button data-i="${livros.indexOf(L)}"><i style="background:${esc(L.d.c)}"></i><div><span>${esc(L.d.t)}</span><em>${esc(L.d.a)} · ${L.tipo === 'lido' ? 'lido' : 'recomendado'}</em></div></button></li>`).join('') : '<li style="padding:10px;color:var(--mute);font-size:14px">Nada com esse nome por aqui.</li>';
+});
+$('#res').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const L = livros[+b.dataset.i];
+  $('#res').innerHTML = ''; $('#q').value = ''; $('#q').blur();
+  if (livroAberto) fecharLivro();
+  irPara(L.th, Math.atan2(L.y, R), estado.base * 0.62);
+  destaque.position.copy(P(L.th, L.y, R - 0.32)); destT = performance.now();
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.busca')) $('#res').innerHTML = ''; });
+
+/* ---------- loop ---------- */
+let quadro = 0, t0 = performance.now();
+function pronto() { porPlacas(); $('#carga').classList.add('fora'); }
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - t0) / 1000); t0 = now; const T = now / 1000;
+  const k = reduz ? 1 : 1 - Math.pow(0.0009, dt);
+  estado.yaw += (estado.tyaw - estado.yaw) * k; estado.pitch += (estado.tpitch - estado.pitch) * k; estado.fov += (estado.tfov - estado.fov) * k;
+  if (!livroAberto) { camera.rotation.y = -estado.yaw; camera.rotation.x = estado.pitch; }
+  if (Math.abs(camera.fov - estado.fov) > .01) { camera.fov = estado.fov; camera.updateProjectionMatrix(); }
+  if (anim.length) { const at = anim; anim = []; const fins = []; at.forEach(a => { const t = Math.min(1, (now - a.t0) / a.dur); a.fn(t); if (t >= 1) { if (a.fim) fins.push(a.fim); } else anim.push(a); }); fins.forEach(f => f()); }
+  if (!reduz) {
+    velas.forEach(v => { const u = v.userData; v.position.y = u.y + Math.sin(T * .7 + u.f) * .12; u.fl.scale.set(.24 + Math.sin(T * 9 + u.f) * .02, .32 + Math.sin(T * 7 + u.f) * .03, 1); });
+    voadores.forEach(g => { const u = g.userData; u.a += u.v * dt; g.position.set(u.r * Math.sin(u.a), u.y + Math.sin(T * .6 + u.f) * .5, -u.r * Math.cos(u.a)); g.rotation.y = -u.a + (u.v > 0 ? 0 : Math.PI); const f = Math.sin(T * 6 + u.f) * .6; u.asas[0].rotation.x = -.5 - f; u.asas[1].rotation.x = .5 + f; });
+    corujas.forEach(c => { const u = c.userData; const pisc = (T + u.t) % 4.5 < .14; u.palp.forEach(p => p.scale.y = pisc ? 1 : .01); u.cab.rotation.y = Math.sin(T * .35 + u.t) * .5; const bate = (T + u.t * 3) % 11 < .8 ? Math.sin(T * 22) * .6 : 0; u.asas[0].rotation.z = -Math.abs(bate); u.asas[1].rotation.z = Math.abs(bate); });
+    const p = po.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * .05; if (y > 8) y = -6; p.setY(i, y); } p.needsUpdate = true;
+    vela.intensity = 1.32 + Math.sin(T * 3.1) * .05 + Math.sin(T * 7.3) * .03;
+  }
+  if (destT) { const e = (now - destT) / 3200; destaque.material.opacity = e < 1 ? .9 * Math.sin(Math.min(1, e) * Math.PI) * (.7 + .3 * Math.sin(now / 120)) : 0; if (e >= 1) destT = 0; }
+  if (++quadro % 5 === 0) carregarVisiveis();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+baixarPacotes();
+setTimeout(() => { if (!pacotesOk) pronto(); }, 15000);
+}
+</script>
+</body>
+</html>
