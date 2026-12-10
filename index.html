@@ -87,6 +87,7 @@ body.toque .atal{display:none}
   <button class="cb" id="bLista" title="Lista de livros (L)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="cl">Lista</span></button>
   <button class="cb so-desk" id="bConq" title="Conquistas (P)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span class="cl">Conquistas</span><em class="cn" id="nConq"></em></button>
   <button class="cb" id="bGuia" title="Pergunte ao Ancião (G)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6z"/></svg><span class="cl">Ancião</span></button>
+  <button class="cb" id="bMapa" title="Mapa (M)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="cl">Mapa</span></button>
   <button class="cb" id="bIdea" title="Conheça a idealizadora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="cl">Conheça a idealizadora</span></button>
   <button class="cb ic" id="bMais" aria-label="Mais botões" aria-expanded="false" title="Mais"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
 </nav>
@@ -174,6 +175,14 @@ body.toque .atal{display:none}
 .opc button{border:2px solid transparent;border-radius:12px;padding:8px;background:#170f0a;cursor:pointer;font:600 13px var(--f);display:flex;flex-direction:column;gap:6px;align-items:center;min-height:44px}
 .opc button i{width:100%;height:26px;border-radius:6px}
 .opc button.on{border-color:var(--gold)}
+#recebido{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--gold);border-radius:16px;padding:10px 14px;margin:0 auto 16px;background:rgba(24,15,10,.7);max-width:380px}
+#recebido img{width:52px;height:78px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+#recebido small{display:block;color:var(--gold);font:700 11px var(--f);letter-spacing:.1em;text-transform:uppercase}
+#recebido b{display:block;font:700 15px/1.25 var(--f)}#recebido span{color:var(--mute);font-size:13px}
+.mapaC{width:min(620px,100%)}
+#mapaSvg svg{width:100%;height:auto;max-height:72vh;display:block;margin:0 auto;touch-action:manipulation}
+#mapaSvg .ala{cursor:pointer}#mapaSvg .ala rect{fill:#3a2414;stroke:#d9a956;stroke-width:.06}#mapaSvg .ala:hover rect,#mapaSvg .ala:focus rect{fill:#5a3a22}
+#mapaSvg text{font-family:Helvetica,Arimo,Arial,sans-serif;fill:#f0cf86;font-weight:700;pointer-events:none}
 #cardImg{width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:#0c0604;display:block;margin:8px 0}
 .guiaChips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .guiaChips button{height:34px;border-radius:17px;border:1px solid var(--line);background:none;padding:0 12px;cursor:pointer;font:600 12px var(--f)}
@@ -190,7 +199,10 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--lin
 <div class="jan" id="jQuero" hidden><div class="caixa" role="dialog" aria-labelledby="tQuero"><div class="ctop"><h2 id="tQuero">Quero ler</h2><button class="btn" data-fechar>Fechar</button></div>
   <p class="nota">Abra um livro recomendado e toque em ♡ Quero ler para separar. Fica salvo neste navegador.</p>
   <ul class="lst" id="lQuero"></ul>
-  <div class="linha"><a class="btn ouro" id="zapQuero" target="_blank" rel="noopener" href="#">Compartilhar no WhatsApp</a><button class="btn" id="copQuero">Copiar lista</button></div></div></div>
+  <div class="linha"><a class="btn ouro" id="zapQuero" target="_blank" rel="noopener" href="#">Compartilhar no WhatsApp</a><button class="btn" id="copQuero">Copiar lista</button></div>
+  <h4>Levar para o Skoob</h4>
+  <p class="nota">O Skoob é a fonte da verdade e o site não mexe na sua conta. Este botão copia um pedido pronto com a lista; cole numa conversa do projeto ZÔ | 3D SKOOB e o Claude confere com você antes de marcar os livros como "Quero ler" no Skoob.</p>
+  <div class="linha"><button class="btn" id="skQuero">✦ Pedir ao Claude para atualizar meu Skoob</button></div></div></div>
 <div class="jan" id="jLista" hidden><div class="caixa larga" role="dialog" aria-labelledby="tLista"><div class="ctop"><h2 id="tLista">Lista de livros</h2><button class="btn" data-fechar>Fechar</button></div>
   <div class="abas" id="abLista"><button data-f="todos" class="on">Todos</button><button data-f="lido">Lidos</button><button data-f="rec">Recomendados</button><button data-f="quero">Quero ler</button></div>
   <div class="linha"><select class="campo" id="ordLista" aria-label="Ordem"><option value="t">Título</option><option value="a">Autor</option><option value="n">Nota</option><option value="g">Gênero</option><option value="y">Ano de leitura</option></select><select class="campo" id="genLista" aria-label="Gênero"></select></div>
@@ -230,8 +242,11 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--lin
   <p class="nota">Reduzir movimento tira o balanço dos passos, as animações das velas, livros e corujas e as transições.</p>
   <h4>Sentido do olhar</h4><div class="linha"><button class="btn" id="invX" aria-pressed="false">⇆ Inverter horizontal</button><button class="btn" id="invY" aria-pressed="false">⇅ Inverter vertical</button></div>
   <p class="nota">Fica salvo neste navegador.</p></div></div>
+<div class="jan" id="jMapa" hidden><div class="caixa larga mapaC" role="dialog" aria-labelledby="tMapa"><div class="ctop"><h2 id="tMapa">Mapa da biblioteca</h2><button class="btn" data-fechar>Fechar</button></div>
+  <p class="nota">Toque numa ala, na torre, no ancião ou em qualquer ponto do corredor para ir até lá.</p>
+  <div id="mapaSvg"></div></div></div>
 <div class="jan" id="jAjuda" hidden><div class="caixa ajuda" role="dialog" aria-labelledby="tAjuda"><div class="ctop"><h2 id="tAjuda">Como usar</h2><button class="btn" data-fechar>Fechar</button></div>
-  <h4>No computador</h4><ul><li><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>S</kbd> andam, <kbd>←</kbd><kbd>→</kbd> viram, <kbd>A</kbd><kbd>D</kbd> passo de lado, <kbd>Shift</kbd> corre</li><li>O mouse guia o olhar (nas bordas da tela você vira) e clica nas capas; a roda dá zoom (na torre dos lidos, a roda sobe e desce)</li><li>Na torre dos lidos: <kbd>▲</kbd><kbd>▼</kbd> na tela, <kbd>PgUp</kbd><kbd>PgDn</kbd> ou a roda do mouse sobem e descem</li><li>A engrenagem ⚙ no canto de cima abre as configurações: som, sensibilidade do olhar e acessibilidade</li><li><kbd>C</kbd> quero ler · <kbd>L</kbd> lista · <kbd>P</kbd> conquistas · <kbd>G</kbd> guia · <kbd>R</kbd> me surpreenda · <kbd>/</kbd> busca · <kbd>H</kbd> ajuda · <kbd>Esc</kbd> fecha</li></ul>
+  <h4>No computador</h4><ul><li><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>S</kbd> andam, <kbd>←</kbd><kbd>→</kbd> viram, <kbd>A</kbd><kbd>D</kbd> passo de lado, <kbd>Shift</kbd> corre</li><li>O mouse guia o olhar (nas bordas da tela você vira) e clica nas capas; a roda dá zoom (na torre dos lidos, a roda sobe e desce)</li><li>Na torre dos lidos: <kbd>▲</kbd><kbd>▼</kbd> na tela, <kbd>PgUp</kbd><kbd>PgDn</kbd> ou a roda do mouse sobem e descem</li><li>A engrenagem ⚙ no canto de cima abre as configurações: som, sensibilidade do olhar e acessibilidade</li><li><kbd>C</kbd> quero ler · <kbd>L</kbd> lista · <kbd>P</kbd> conquistas · <kbd>G</kbd> guia · <kbd>M</kbd> mapa · <kbd>R</kbd> me surpreenda · <kbd>/</kbd> busca · <kbd>H</kbd> ajuda · <kbd>Esc</kbd> fecha</li></ul>
   <h4>No celular</h4><ul><li>Direcional no canto para andar, arraste a tela para olhar, pince para zoom</li><li>Na torre dos lidos, use ▲ ▼ para subir e descer; na engrenagem ⚙ dá para ligar e desligar sons, inverter o olhar e mudar a sensibilidade</li><li>Toque numa capa para abrir; o botão ⋯ guarda o resto do menu</li></ul>
   <h4>O livro aberto</h4><ul><li>‹ › passam para o vizinho da mesma seção; ♡ separa no Quero ler</li><li>Fecha no ×, no Fechar, tocando fora ou com Esc</li></ul>
   <p class="nota">Projeto pessoal, não oficial. Feito com base no meu Skoob: livros, notas, sinopses e capas vêm do Skoob.<br>idealizado por Isabelle Zovico (@euzodesigner)</p></div></div>
@@ -366,6 +381,7 @@ body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph)
   <div class="acoes">
     <button class="btn" id="ant" aria-label="Livro anterior">‹</button>
     <button class="btn" id="bQ" aria-pressed="false">♡<span class="txtl"> Quero ler</span></button>
+    <button class="btn" id="bShare" aria-label="Compartilhar este livro" title="Compartilhar este livro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>
     <a class="btn ouro" id="link" href="https://www.skoob.com.br" target="_blank" rel="noopener">Abrir no Skoob ↗</a>
     <button class="btn" id="prox" aria-label="Próximo livro">›</button>
     <button class="btn" id="fechar" aria-label="Fechar livro"><span class="txtl">Fechar</span><span class="icm" aria-hidden="true">✕</span></button>
@@ -386,6 +402,7 @@ body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph)
 <p class="cred">idealizado por Isabelle Zovico (@euzodesigner)</p>
 <div id="leque" aria-hidden="true"></div>
 <div class="numsC" id="numsC"></div>
+<div id="recebido" hidden></div>
 <p id="cargaTxt">Acendendo as velas…</p><div id="barra"><i></i></div><button class="btn ouro" id="entrar">Entrar na biblioteca</button><div id="comandos"></div>
 <div class="ancC"><img id="rostoAncC" alt="O Ancião da biblioteca"><p>"Bem-vinda! Entre sem pressa. Se procurar algum livro, estou logo na porta."</p></div>
 <p class="aviso">Projeto pessoal, não oficial. Feito com base no meu Skoob: livros, notas, sinopses e capas vêm do Skoob.</p>
@@ -870,6 +887,35 @@ function coruja(cor) {
     if (!p) return; const c = coruja([0x8a6a4a, 0x6b5340, 0x9c8264, 0x5e4a3a][i]); c.position.set(p.x, 3.25, p.z); c.lookAt(0, 3.25, p.z + (i % 2 ? 2 : -2)); scene.add(c); corujas.push(c);
   });
 }
+/* ---------- Minha pilha: mesinha perto da entrada com os livros do Quero ler ---------- */
+const Pilha = { g: new THREE.Group(), livros: new THREE.Group(), fila: [], voando: false };
+{
+  const g = Pilha.g; g.position.set(1.85, 0, .7); g.rotation.y = -.5; scene.add(g); g.add(Pilha.livros);
+  const tampo = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .6), matTabua); tampo.position.y = .74; g.add(tampo);
+  [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, .72, 8), matTabua); p.position.set(.38 * a, .36, .24 * b); g.add(p); });
+  const tw = new THREE.Vector3(); g.localToWorld(tw.set(0, 1.18, -.25));
+  placas.push({ txt: 'Minha pilha', sub: 'os livros que separei', pos: tw.clone(), n: v3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y)), w: .9, h: .26 });
+}
+const texPilha = new Map();
+function desenharPilha() {
+  const G = Pilha.livros; G.children.slice().forEach(m => { G.remove(m); m.geometry.dispose(); });
+  const ls = Quero.lista.map(e => recs.find(L => L.d.e === e)).filter(Boolean).slice(-16);
+  ls.forEach((L, i) => {
+    const d = L.d, pilha = i % 2, nivel = Math.floor(i / 2), corC = new THREE.Color(d.c || '#6b5444');
+    let tx = texPilha.get(d.e); if (!tx && CAPAS[d.e]) { tx = new THREE.TextureLoader().load('data:image/webp;base64,' + CAPAS[d.e]); tx.encoding = THREE.sRGBEncoding; texPilha.set(d.e, tx); }
+    const lado = toon(corC.clone().multiplyScalar(.75)), paginas = toon(0xf1e4c8), capa = tx ? new THREE.MeshLambertMaterial({ map: tx }) : toon(corC);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.17, .035 + (L.d.p || 300) / 12000, .25), [paginas, lado, capa, lado, paginas, paginas]);
+    const hh = m.geometry.parameters.height; m.position.set(pilha ? .17 : -.17, .77 + nivel * .055 + hh / 2, 0); m.rotation.y = (Math.sin(i * 7.3) * .12);
+    m.userData.livro = L; G.add(m);
+  });
+  G.children.forEach((m, i) => { const ant = G.children.filter((x, j) => j < i && (j % 2) === (i % 2)); m.position.y = .77 + ant.reduce((a, x) => a + x.geometry.parameters.height + .004, 0) + m.geometry.parameters.height / 2; });
+}
+function voarParaPilha(L) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.17, .05, .25), toon(new THREE.Color(L.d.c || '#6b5444'))); scene.add(m);
+  const de = L.pos.clone(), ate = Pilha.g.localToWorld(v3(0, 1.3, 0)); sons.magia(true); Pilha.voando = true;
+  tween(1300, t => { const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; m.position.lerpVectors(de, ate, e); m.position.y += Math.sin(e * Math.PI) * 1.4; m.rotation.set(Math.sin(t * 9) * .5, t * 8, Math.cos(t * 7) * .3); },
+    () => { scene.remove(m); m.geometry.dispose(); desenharPilha(); Pilha.voando = false; sons.folhear(1); });
+}
 /* ---------- corujas no poleiro (modelo da Isabelle, assets/coruja.glb) ---------- */
 const corujasM = [];
 if (THREE.GLTFLoader) new THREE.GLTFLoader().load('coruja.glb', g => {
@@ -977,7 +1023,7 @@ const areas = [{ x0: -NAVE + .4, x1: NAVE - .4, z0: FIM + .45, z1: 3.0 }].concat
 const dentro = (x, z) => areas.some(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
 const ZTORRE = FIM + 1.7, ALT_MIN = () => -(rowsLidos - 1) * ROWL;
 function naTorre() { return est.z < ZTORRE && entrou; }
-function mover(dx, dz) { if (corujasM.some(c => Math.hypot(est.x + dx - c.position.x, est.z + dz - c.position.z) < .5)) return 0; if (ANCIAO_ON && Math.hypot(est.x + dx - anciao.position.x, est.z + dz - anciao.position.z) < .62) return 0; if (est.alt < -0.08 && est.z + dz > est.z) { est.talt = 0; return 0; } const nx = est.x + dx, nz = est.z + dz; if (est.alt < -0.08 && nz >= ZTORRE) return 0; if (dentro(nx, nz)) { est.x = nx; est.z = nz; return 1; } if (dentro(nx, est.z)) { est.x = nx; return 1; } if (dentro(est.x, nz)) { est.z = nz; return 1; } return 0; }
+function mover(dx, dz) { if (Math.hypot(est.x + dx - Pilha.g.position.x, est.z + dz - Pilha.g.position.z) < .62) return 0; if (corujasM.some(c => Math.hypot(est.x + dx - c.position.x, est.z + dz - c.position.z) < .5)) return 0; if (ANCIAO_ON && Math.hypot(est.x + dx - anciao.position.x, est.z + dz - anciao.position.z) < .62) return 0; if (est.alt < -0.08 && est.z + dz > est.z) { est.talt = 0; return 0; } const nx = est.x + dx, nz = est.z + dz; if (est.alt < -0.08 && nz >= ZTORRE) return 0; if (dentro(nx, nz)) { est.x = nx; est.z = nz; return 1; } if (dentro(nx, est.z)) { est.x = nx; return 1; } if (dentro(est.x, nz)) { est.z = nz; return 1; } return 0; }
 function tamanho() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); tamTinta(); camera.aspect = w / h; est.base = w < 600 ? 72 : 66; if (!est.mexeuFov) est.tfov = est.base; camera.updateProjectionMatrix(); if (mao.userData.base) { const b = mao.userData.base; b.x = Math.min(toque ? .17 : .24, 0.5 * Math.abs(b.z) * Math.tan(est.base * Math.PI / 360) * camera.aspect); } if (livroAberto) setTimeout(posX, 50); }
 addEventListener('resize', tamanho); tamanho();
 
@@ -1019,11 +1065,13 @@ function pairar(x, y) {
   if (pairando && pairando !== L) { pairando.mat.emissive.set(pairando.tex && pairando.tex !== 1 ? 0x3a3026 : 0); }
   pairando = L; const an = !L && x >= 0 && !livroAberto && tocouAnciao(x, y); cv.style.cursor = L || an ? 'pointer' : 'default';
   const r = $('#rotulo');
+  const lp = !L && x >= 0 && !livroAberto ? tocouPilha(x, y) : null; if (lp) { cv.style.cursor = 'pointer'; r.innerHTML = `<b>${esc(lp.d.t)}</b><span>da sua pilha · clique para ir até a estante</span>`; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.display = 'block'; return; }
   if (an) { r.innerHTML = '<b>O Ancião</b><span>clique para perguntar</span>'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.display = 'block'; return; }
   if (L) { L.mat.emissive.set(0x8a6a3a); r.innerHTML = `<b>${esc(L.d.t)}</b><span>${esc(L.d.a)}</span>`; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.display = 'block'; }
   else r.style.display = 'none';
 }
-function tocarEm(x, y) { const da = tocouAnciao(x, y), L = acertar(x, y); if (da && (!L || da < camera.position.distanceTo(L.pos))) return falarComAnciao(); if (L) abrirLivro(L); }
+function tocouPilha(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(Pilha.livros.children, false)[0]; return h && h.distance < 6 ? h.object.userData.livro : null; }
+function tocarEm(x, y) { const lp = tocouPilha(x, y); if (lp) { sons.magia(true); toast(`Levando você até ${lp.d.t}`); return irParaLivro(lp, true); } const da = tocouAnciao(x, y), L = acertar(x, y); if (da && (!L || da < camera.position.distanceTo(L.pos))) return falarComAnciao(); if (L) abrirLivro(L); }
 async function sinopses() { if (SIN) return SIN; try { SIN = await fetch('sin.json').then(r => r.json()); } catch (e) { SIN = {}; } return SIN; }
 function estrelas(x, cx, y, nota, tam) {
   const n = Math.round((nota || 0) * 2) / 2;
@@ -1167,6 +1215,12 @@ async function navegar(dir) {
     N.aberto = A; L.aberto = null; livroAberto = N; abrindo = false;
   });
 }
+$('#bShare').onclick = async () => {
+  const L = livroAberto; if (!L) return; sons.clique();
+  const url = location.origin + location.pathname + '?livro=' + encodeURIComponent(L.d.e), txt = `${L.d.t}, de ${L.d.a}, na minha biblioteca 3D do Skoob`;
+  try { if (navigator.share) { await navigator.share({ title: L.d.t, text: txt, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Link do livro copiado'); } catch (e) { toast(url); }
+};
 $('#bSin').onclick = () => { const on = $('#ficha').classList.toggle('sinAberta'); $('#bSin').textContent = on ? 'Fechar a sinopse ▴' : 'Ler a sinopse completa ▾'; if (on) $('#fichaTxt').scrollTop = 0; };
 $('#fechar').onclick = () => fecharLivro(); $('#xLivro').onclick = () => fecharLivro();
 $('#ant').onclick = () => navegar(-1); $('#prox').onclick = () => navegar(1);
@@ -1226,6 +1280,35 @@ $('#dock').addEventListener('click', e => { const b = e.target.closest('[data-a]
 $('#cfgSom').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { acoes[b.dataset.a](); if (b.dataset.a === 'trilha') abrirCtrl(); } });
 $('#lIr').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; fecharJan(true); destinos[+b.dataset.d].f(); });
 $('#bIdea').onclick = () => abrirJan('jIdea');
+$('#bMapa').onclick = () => abrirMapa();
+function abrirMapa() {
+  const maxC = Math.max(...alas.map(a => a.comp)), x0 = -(NAVE + maxC) - .4, x1 = NAVE + maxC + .4, z0 = PAREDE_LIDOS - 1.2, z1 = 3.9;
+  let h = `<svg viewBox="${x0} ${z0} ${x1 - x0} ${z1 - z0}" role="img" aria-label="Planta da biblioteca">`;
+  h += `<rect x="${x0}" y="${z0}" width="${x1 - x0}" height="${z1 - z0}" fill="#140b06"/>`;
+  h += `<rect class="chao" x="${-NAVE}" y="${FIM}" width="${NAVE * 2}" height="${3.4 - FIM}" fill="#2a1a10" stroke="#5a3a22" stroke-width=".06"/>`;
+  h += `<rect x="-.6" y="${FIM}" width="1.2" height="${3.4 - FIM}" fill="#5a1c20" opacity=".8" pointer-events="none"/>`;
+  const quebraN = t => { const ws = t.split(' '), L = ['']; ws.forEach(w => { if ((L[L.length - 1] + ' ' + w).trim().length > 13 && L[L.length - 1]) L.push(w); else L[L.length - 1] = (L[L.length - 1] + ' ' + w).trim(); }); return L.slice(0, 3); };
+  alas.forEach((a, i) => { const xa = a.lado > 0 ? NAVE : -(NAVE + a.comp), ls = quebraN(a.n), fs = Math.min(.85, (a.comp - .4) / (Math.max(...ls.map(l => l.length)) * .56));
+    const y0 = a.zc - (ls.length - 1) * fs * .6 + fs * .35;
+    h += `<g class="ala" data-ala="${i}" tabindex="0" role="button" aria-label="Ir para ${esc(a.n)}"><rect x="${xa}" y="${a.zc - W2}" width="${a.comp}" height="${W2 * 2}" rx=".25"/><text x="${xa + a.comp / 2}" y="${y0}" font-size="${fs}" text-anchor="middle">${ls.map((l, k) => `<tspan x="${xa + a.comp / 2}" y="${y0 + k * fs * 1.2}">${esc(l)}</tspan>`).join('')}</text></g>`; });
+  h += `<g class="ala" data-torre="1" tabindex="0" role="button" aria-label="Ir para a torre dos lidos"><rect x="${-NAVE}" y="${PAREDE_LIDOS - .4}" width="${NAVE * 2}" height="${FIM - PAREDE_LIDOS + .4}" rx=".25"/><text x="0" y="${(PAREDE_LIDOS + FIM) / 2 + .25}" font-size=".85" text-anchor="middle">Torre dos lidos</text></g>`;
+  h += `<text x="0" y="${3.6}" font-size=".6" text-anchor="middle">entrada</text>`;
+  if (anciao.userData.pronto) h += `<g class="ala" data-anc="1" tabindex="0" role="button" aria-label="Ir até o ancião"><circle cx="${anciao.position.x}" cy="${anciao.position.z}" r=".38" fill="#2c6450" stroke="#d9a956" stroke-width=".08"/><text x="${anciao.position.x}" y="${anciao.position.z + .9}" font-size=".42" text-anchor="middle">ancião</text></g>`;
+  corujasM.forEach(c => { h += `<circle cx="${c.position.x}" cy="${c.position.z}" r=".22" fill="#c9963f" pointer-events="none"/>`; });
+  if (Pilha.g) h += `<rect x="${Pilha.g.position.x - .45}" y="${Pilha.g.position.z - .3}" width=".9" height=".6" fill="#8a5a36" stroke="#d9a956" stroke-width=".05" pointer-events="none"/>`;
+  const fx = -Math.sin(est.yaw + est.off), fz = -Math.cos(est.yaw + est.off), ang = Math.atan2(fx, -fz) * 180 / Math.PI;
+  h += `<g transform="translate(${est.x} ${est.z}) rotate(${ang})" pointer-events="none"><circle r=".55" fill="rgba(240,207,134,.25)"/><path d="M0 -.6 L.38 .35 L0 .15 L-.38 .35 Z" fill="#f0cf86" stroke="#1a0e06" stroke-width=".06"/></g>`;
+  h += `<text x="${est.x}" y="${est.z + 1.15}" font-size=".42" text-anchor="middle" pointer-events="none">você</text></svg>`;
+  $('#mapaSvg').innerHTML = h; if (janAtual !== $('#jMapa')) abrirJan('jMapa');
+}
+$('#mapaSvg').addEventListener('click', e => {
+  const g = e.target.closest('.ala'), svg = $('#mapaSvg svg'); if (!svg) return;
+  if (g) { fecharJan(true); if (g.dataset.torre) return destinos[1].f(); if (g.dataset.anc) { const a = anciao.position; return irPara(a.x + 1.2, a.z + 1.4, Math.atan2(1.2, 1.4)); } return destinos[2 + +g.dataset.ala].f(); }
+  if (!e.target.classList.contains('chao')) return;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const w = pt.matrixTransform(svg.getScreenCTM().inverse());
+  if (dentro(w.x, w.y)) { fecharJan(true); irPara(w.x, w.y, est.yaw); }
+});
+$('#mapaSvg').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.ala')) { e.preventDefault(); e.target.closest('.ala').dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 function abrirCtrl() { $('#sens').value = CT.sens; $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; $('#invX').setAttribute('aria-pressed', String(CT.invX)); [['#acMov', 'mov'], ['#acTxt', 'txt']].forEach(([id, k]) => { $(id).setAttribute('aria-pressed', String(!!CT[k])); $(id).classList.toggle('ouro', !!CT[k]); }); $('#invY').setAttribute('aria-pressed', String(CT.invY)); $('#invX').classList.toggle('ouro', CT.invX); $('#invY').classList.toggle('ouro', CT.invY); if (janAtual !== $('#jCtrl')) abrirJan('jCtrl'); }
 $('#sens').addEventListener('input', e => { CT.sens = +e.target.value; guarda.por('ctrl', CT); $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; });
 [['#acMov', 'mov'], ['#acTxt', 'txt']].forEach(([id, k]) => { $(id).onclick = () => { CT[k] = !CT[k]; guarda.por('ctrl', CT); if (k === 'mov') reduz = CT.mov || matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('grande', !!CT.txt); sons.clique(); abrirCtrl(); }; });
@@ -1244,16 +1327,21 @@ const Quero = {
   marcar() { $('#nQuero').textContent = this.lista.length || ''; },
 };
 Quero.marcar();
-$('#bQ').onclick = () => { const L = livroAberto; if (!L) return; const on = Quero.alternar(L.d.e); $('#bQ').setAttribute('aria-pressed', String(on)); sons.clique(); toast(on ? 'Separado no Quero ler' : 'Tirado do Quero ler'); };
+$('#bQ').onclick = () => { const L = livroAberto; if (!L) return; const on = Quero.alternar(L.d.e); $('#bQ').setAttribute('aria-pressed', String(on)); sons.clique(); toast(on ? 'Separado no Quero ler: ele vai voar até a sua pilha' : 'Tirado do Quero ler'); if (on) Pilha.fila.push(L); else desenharPilha(); };
 function abrirQuero() {
   const ls = Quero.lista.map(e => recs.find(L => L.d.e === e)).filter(Boolean);
   $('#lQuero').innerHTML = ls.length ? ls.map(L => `<li>${itemHTML(L)}<button class="mini" data-tirar="${L.d.e}" aria-label="Tirar ${esc(L.d.t)} do Quero ler">✕</button></li>`).join('') : '<li class="vazio">Nenhum livro separado ainda. Abra um recomendado e toque em ♡ Quero ler.</li>';
   const txt = 'Minha lista Quero ler (da minha biblioteca do Skoob):\n' + ls.map((L, i) => `${i + 1}. ${L.d.t} — ${L.d.a}`).join('\n');
   $('#zapQuero').href = 'https://wa.me/?text=' + encodeURIComponent(txt); $('#zapQuero').style.pointerEvents = ls.length ? '' : 'none'; $('#zapQuero').style.opacity = ls.length ? '' : '.4';
+  $('#skQuero').disabled = !ls.length;
+  $('#skQuero').onclick = async () => {
+    const ped = `Claude, atualiza meu Skoob com a minha biblioteca 3D (projeto ZÔ | 3D SKOOB): marca como "Quero ler" no Skoob estes ${ls.length} livro${ls.length > 1 ? 's' : ''} (edition_id do Skoob · título — autor):\n` + ls.map(L => `- ${L.d.e} · ${L.d.t} — ${L.d.a}`).join('\n') + `\n\nConfere a lista comigo antes de mexer na minha conta e não muda mais nada.`;
+    try { await navigator.clipboard.writeText(ped); toast('Pedido copiado: cole numa conversa do projeto'); } catch (e) { toast('Não deu para copiar aqui'); }
+  };
   $('#copQuero').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Lista copiada'); } catch (e) { toast('Não deu para copiar aqui'); } };
   if (janAtual !== $('#jQuero')) abrirJan('jQuero');
 }
-$('#lQuero').addEventListener('click', e => { const b = e.target.closest('[data-tirar]'); if (!b) return; e.stopPropagation(); Quero.alternar(+b.dataset.tirar); abrirQuero(); });
+$('#lQuero').addEventListener('click', e => { const b = e.target.closest('[data-tirar]'); if (!b) return; e.stopPropagation(); Quero.alternar(+b.dataset.tirar); abrirQuero(); desenharPilha(); });
 
 /* ---------- Lista ---------- */
 const anoDe = L => L.tipo === 'lido' && L.d.f ? +L.d.f.slice(0, 4) : 0;
@@ -1609,7 +1697,7 @@ addEventListener('keydown', e => {
   if ((k === 'PageUp' || k === 'PageDown') && naTorre()) { e.preventDefault(); teclas.add(k); return; }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'q', 'e', 'Shift'].includes(k)) { teclas.add(k); if (k.startsWith('Arrow')) e.preventDefault(); $('#dica').classList.add('some'); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || toque) return;
-  const at = { c: abrirQuero, l: abrirLista, p: abrirConq, g: abrirGuia, r: surpresa, h: () => abrirJan('jAjuda') }[k];
+  const at = { c: abrirQuero, l: abrirLista, p: abrirConq, g: abrirGuia, r: surpresa, m: abrirMapa, h: () => abrirJan('jAjuda') }[k];
   if (at) { e.preventDefault(); at(); return; }
   if (k === '/') { e.preventDefault(); $('#q').focus(); return; }
   if (k === '+' || k === '=') zoom(-4); if (k === '-') zoom(4);
@@ -1619,12 +1707,22 @@ addEventListener('keydown', e => {
 let quadro = 0, t0 = performance.now();
 function pronto() {
   placas.forEach(placa);
+  desenharPilha(); setTimeout(desenharPilha, 6000); setTimeout(desenharPilha, 15000);
   if (!ANCIAO_ON) { $('#rostoAnc').remove(); $('.ancC').remove(); $('#tGuia').lastChild.textContent = 'Guia da biblioteca'; $('#bGuia .cl').textContent = 'Guia'; $('#bGuia').title = 'Guia: pergunte o que quiser (G)'; $('#fGuia').previousElementSibling.textContent = 'Peça do seu jeito: um gênero, um tamanho, um autor ou "parecido com" um livro. Depois é só escolher um da lista.'; }
   $('#cargaTxt').textContent = 'Tudo aceso.'; $('#barra').style.display = 'none';
   $('#entrar').style.display = 'inline-flex'; $('#entrar').focus();
 }
 let entrou = false;
+const LIVRO_LINK = (() => { try { const e = new URLSearchParams(location.search).get('livro'); return e ? livros.find(L => String(L.d.e) === e) || null : null; } catch (_) { return null; } })();
+if (LIVRO_LINK) {
+  const d = LIVRO_LINK.d, r = $('#recebido'); r.hidden = false;
+  r.innerHTML = `<img alt="" id="recImg"><div><small>Te mandaram este livro</small><b>${esc(d.t)}</b><span>${esc(d.a)}</span></div>`;
+  const pc = () => { if (CAPAS[d.e]) { $('#recImg').src = 'data:image/webp;base64,' + CAPAS[d.e]; return true; } };
+  if (!pc()) { const t = setInterval(() => { if (pc()) clearInterval(t); }, 500); setTimeout(() => clearInterval(t), 30000); }
+  $('#entrar').textContent = 'Entrar e abrir o livro';
+}
 $('#entrar').onclick = () => {
+  if (LIVRO_LINK) setTimeout(() => irParaLivro(LIVRO_LINK, true), 900);
   entrou = true; somIniciar(); aplicarSons(); aplicarMusica(); sons.magia(true); $('#carga').classList.add('fora'); medirTopo();
   setTimeout(() => $('#dica').classList.add('some'), 9000);
   if (guarda.ler('trilha', 1)) { trilhaLigar(); if (toque) trilhaMini(); } else $('#pilula').classList.add('on');   // a trilha começa tocando; se a pessoa desligou, só oferece
@@ -1688,6 +1786,7 @@ function loop(now) {
   if (++quadro % 8 === 0) carregarVisiveis();
   if (quadro % 30 === 0) { const a = alas.find(a => Math.abs(est.z - a.zc) < W2 && est.x * a.lado > NAVE + 0.6); if (a) { const v = guarda.ler('alas', []); if (!v.includes(a.n)) { v.push(a.n); guarda.por('alas', v); checarConquistas(); } } }
   if (quadro % 2 === 0) balaoAnciao(now);
+  if (Pilha.fila.length && !livroAberto && !abrindo && !Pilha.voando) voarParaPilha(Pilha.fila.shift());
   if (Tinta.on) { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.clear(); renderer.render(posCena, posCam); }
   else { renderer.setRenderTarget(null); renderer.clear(); renderer.render(scene, camera); }
   if (livroAberto) { renderer.clearDepth(); renderer.render(cenaLivro, camera); }
