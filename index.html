@@ -96,19 +96,15 @@ body.toque .atal{display:none}
   <button class="cb" data-a="entrada">⌂ Voltar à entrada</button>
   <button class="cb" data-a="surpresa">✦ Me surpreenda<span class="atal"> (R)</span></button>
   <button class="cb" data-a="dia">☀ Livro do dia</button>
-  <button class="cb" data-a="ctrl">⚙ Controles e sensibilidade</button>
   <h6>Minha leitura</h6>
   <button class="cb so-cel" data-a="conq">★ Conquistas</button>
   <button class="cb" data-a="num">▤ Números da minha leitura</button>
   <button class="cb" data-a="retro">◷ Retrospectiva</button>
   <button class="cb" data-a="card">▣ Card da estante</button>
   <button class="cb" data-a="comp">⇄ Comparar estantes</button>
-  <h6>Sala e som</h6>
+  <h6>Sala</h6>
   <button class="cb" data-a="sala">✎ Personalizar a sala</button>
   <button class="cb" data-a="leitura" aria-pressed="false">◫ Modo leitura</button>
-  <button class="cb" data-a="trilha" aria-pressed="false">♪ Trilha</button>
-  <button class="cb" data-a="musica" aria-pressed="true">♫ Música ambiente</button>
-  <button class="cb" data-a="sons" aria-pressed="true">◉ Sons</button>
   <button class="cb" data-a="ajuda">? Como usar<span class="atal"> (H)</span></button>
   <button class="cb" data-a="reset">↺ Resetar</button>
 </div>
@@ -225,14 +221,18 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--lin
 <div class="jan" id="jSala" hidden><div class="caixa" role="dialog" aria-labelledby="tSala"><div class="ctop"><h2 id="tSala">Personalizar a sala</h2><button class="btn" data-fechar>Fechar</button></div>
   <h4>Madeira</h4><div class="opc" id="oMad"></div><h4>Cor da luz</h4><div class="opc" id="oLuz"></div><h4>Tapete</h4><div class="opc" id="oTap"></div>
   <p class="nota">Fica salvo neste navegador.</p></div></div>
-<div class="jan" id="jCtrl" hidden><div class="caixa" role="dialog" aria-labelledby="tCtrl"><div class="ctop"><h2 id="tCtrl">Controles</h2><button class="btn" data-fechar>Fechar</button></div>
+<div class="jan" id="jCtrl" hidden><div class="caixa" role="dialog" aria-labelledby="tCtrl"><div class="ctop"><h2 id="tCtrl">Configurações</h2><button class="btn" data-fechar>Fechar</button></div>
+  <h4>Som</h4><div class="linha" id="cfgSom"><button class="btn" data-a="trilha" aria-pressed="false">♪ Trilha</button><button class="btn" data-a="musica" aria-pressed="true">♫ Música ambiente</button><button class="btn" data-a="sons" aria-pressed="true">◉ Sons</button></div>
+  <p class="nota">A trilha toca pelo YouTube; a música ambiente e os sons são da própria biblioteca. Só uma música toca por vez.</p>
   <h4>Sensibilidade do olhar</h4><div class="linha"><span class="nota" style="margin:0">devagar</span><input type="range" id="sens" min="0.5" max="3" step="0.1" style="flex:1;accent-color:var(--gold)" aria-label="Sensibilidade"><span class="nota" style="margin:0">rápido</span><b id="sensV" style="min-width:40px;text-align:right"></b></div>
   <p class="nota">Vale para o mouse (nas bordas da tela e para cima e para baixo), para as setas e para arrastar o dedo no celular.</p>
+  <h4>Acessibilidade</h4><div class="linha"><button class="btn" id="acMov" aria-pressed="false">◌ Reduzir movimento</button><button class="btn" id="acTxt" aria-pressed="false">A+ Texto maior</button></div>
+  <p class="nota">Reduzir movimento tira o balanço dos passos, as animações das velas, livros e corujas e as transições.</p>
   <h4>Sentido do olhar</h4><div class="linha"><button class="btn" id="invX" aria-pressed="false">⇆ Inverter horizontal</button><button class="btn" id="invY" aria-pressed="false">⇅ Inverter vertical</button></div>
   <p class="nota">Fica salvo neste navegador.</p></div></div>
 <div class="jan" id="jAjuda" hidden><div class="caixa ajuda" role="dialog" aria-labelledby="tAjuda"><div class="ctop"><h2 id="tAjuda">Como usar</h2><button class="btn" data-fechar>Fechar</button></div>
-  <h4>No computador</h4><ul><li><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>S</kbd> andam, <kbd>←</kbd><kbd>→</kbd> viram, <kbd>A</kbd><kbd>D</kbd> passo de lado, <kbd>Shift</kbd> corre</li><li>O mouse guia o olhar (nas bordas da tela você vira) e clica nas capas; a roda dá zoom (na torre dos lidos, a roda sobe e desce)</li><li>Na torre dos lidos: <kbd>▲</kbd><kbd>▼</kbd> na tela, <kbd>PgUp</kbd><kbd>PgDn</kbd> ou a roda do mouse sobem e descem</li><li>A sensibilidade do olhar fica em ⋯ → Controles</li><li><kbd>C</kbd> quero ler · <kbd>L</kbd> lista · <kbd>P</kbd> conquistas · <kbd>G</kbd> guia · <kbd>R</kbd> me surpreenda · <kbd>/</kbd> busca · <kbd>H</kbd> ajuda · <kbd>Esc</kbd> fecha</li></ul>
-  <h4>No celular</h4><ul><li>Direcional no canto para andar, arraste a tela para olhar, pince para zoom</li><li>Na torre dos lidos, use ▲ ▼ para subir e descer; em ⋯ → Controles dá para inverter o olhar e mudar a sensibilidade</li><li>Toque numa capa para abrir; o botão ⋯ guarda o resto do menu</li></ul>
+  <h4>No computador</h4><ul><li><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>S</kbd> andam, <kbd>←</kbd><kbd>→</kbd> viram, <kbd>A</kbd><kbd>D</kbd> passo de lado, <kbd>Shift</kbd> corre</li><li>O mouse guia o olhar (nas bordas da tela você vira) e clica nas capas; a roda dá zoom (na torre dos lidos, a roda sobe e desce)</li><li>Na torre dos lidos: <kbd>▲</kbd><kbd>▼</kbd> na tela, <kbd>PgUp</kbd><kbd>PgDn</kbd> ou a roda do mouse sobem e descem</li><li>A engrenagem ⚙ no canto de cima abre as configurações: som, sensibilidade do olhar e acessibilidade</li><li><kbd>C</kbd> quero ler · <kbd>L</kbd> lista · <kbd>P</kbd> conquistas · <kbd>G</kbd> guia · <kbd>R</kbd> me surpreenda · <kbd>/</kbd> busca · <kbd>H</kbd> ajuda · <kbd>Esc</kbd> fecha</li></ul>
+  <h4>No celular</h4><ul><li>Direcional no canto para andar, arraste a tela para olhar, pince para zoom</li><li>Na torre dos lidos, use ▲ ▼ para subir e descer; na engrenagem ⚙ dá para ligar e desligar sons, inverter o olhar e mudar a sensibilidade</li><li>Toque numa capa para abrir; o botão ⋯ guarda o resto do menu</li></ul>
   <h4>O livro aberto</h4><ul><li>‹ › passam para o vizinho da mesma seção; ♡ separa no Quero ler</li><li>Fecha no ×, no Fechar, tocando fora ou com Esc</li></ul>
   <p class="nota">Projeto pessoal, não oficial. Feito com base no meu Skoob: livros, notas, sinopses e capas vêm do Skoob.<br>idealizado por Isabelle Zovico (@euzodesigner)</p></div></div>
 <div class="jan" id="jReset" hidden><div class="caixa" role="alertdialog" aria-labelledby="tReset"><div class="ctop"><h2 id="tReset">Resetar?</h2><button class="btn" data-fechar>Fechar</button></div>
@@ -254,13 +254,16 @@ body.toque #credito{display:none}
 .acoes{display:flex;gap:8px;align-items:center}.acoes .ouro{flex:1}
 #bQ[aria-pressed=true]{background:#5a1f22;border-color:#e2b45f}
 #fichaTxt{display:none}
+.maisSin{display:block;margin:0 auto 8px;background:none;border:0;color:var(--gold);font:600 13px var(--f);cursor:pointer;padding:4px 8px}
+#ficha.sinAberta #fichaTxt{display:block;max-height:38vh;overflow:auto;margin-bottom:8px;padding-right:6px;-webkit-user-select:text;user-select:text}
+#fichaTxt .sy{white-space:pre-line}
 #fichaTxt h2{font:700 19px/1.2 var(--f);margin:0 0 2px}
 #fichaTxt .au{color:var(--mute);font-size:14px;margin:0 0 6px}
 #fichaTxt .nt{font-size:14px;margin:0 0 8px;color:var(--gold)}
 #fichaTxt .sy{font-size:15px;line-height:1.5;margin:0 0 8px}
 #fichaTxt .pq{font-size:14px;border-left:2px solid var(--gold);padding-left:10px;margin:0 0 8px}
 #fechar .icm{display:none}
-@media (max-width:700px){#fechar .icm{display:inline}.acoes{gap:6px}.acoes .btn{padding:0 10px;min-width:42px}.acoes .ouro{font-size:13px;padding:0 8px}#fichaTxt{display:block;max-height:28vh;overflow:auto;margin-bottom:10px;padding-right:4px;-webkit-user-select:text;user-select:text}.acoes .btn{padding:0 10px}.acoes .txtl{display:none}}
+@media (max-width:700px){.maisSin{display:none!important}#fechar .icm{display:inline}.acoes{gap:6px}.acoes .btn{padding:0 10px;min-width:42px}.acoes .ouro{font-size:13px;padding:0 8px}#fichaTxt{display:block;max-height:28vh;overflow:auto;margin-bottom:10px;padding-right:4px;-webkit-user-select:text;user-select:text}.acoes .btn{padding:0 10px}.acoes .txtl{display:none}}
 #xLivro{position:fixed;z-index:9;display:none;width:44px;height:44px;border-radius:50%;background:rgba(24,15,10,.92);border:1px solid var(--gold);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 #pad{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1px solid var(--line);background:rgba(24,15,10,.45);display:none;touch-action:none;z-index:5}
 #pad i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(226,180,95,.35);border:1px solid var(--gold)}
@@ -292,6 +295,15 @@ body.toque #trilha.mini #trilhaF,body.toque #trilha.mini #trilhaF iframe{width:8
 body.aberto #trilha,body.aberto #pilula{opacity:0;pointer-events:none}
 #pilula{position:fixed;z-index:9;left:14px;bottom:64px;display:none;height:40px;border-radius:20px;border:1px solid var(--gold);background:var(--card2);padding:0 14px;font:600 13px var(--f);cursor:pointer;align-items:center;gap:6px}
 #pilula.on{display:inline-flex}
+#dock{position:fixed;z-index:9;left:12px;top:calc(var(--toph) + 8px);display:flex;gap:6px}
+#dock .dk{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--gold);position:relative}
+#dock .dk:hover,#dock .dk:focus-visible{border-color:var(--gold);outline:none}
+#dock .dk[aria-pressed=false]{color:var(--mute)}
+#cfgSom .btn[aria-pressed=true]{background:linear-gradient(#e9c271,#c9963f);color:#2a1606;border-color:#f3d48f}
+#cfgSom .btn[aria-pressed=false]{opacity:.7}
+#dock .dk[aria-pressed=false]::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:2px;background:var(--mute);transform:rotate(-40deg)}
+body.aberto #dock,body.leitura #dock{display:none}
+body.grande .caixa,body.grande #ficha,body.grande #balaoAnc,body.grande #toast{zoom:1.15}
 #elev{position:fixed;z-index:6;right:max(14px,env(safe-area-inset-right));bottom:max(70px,calc(env(safe-area-inset-bottom) + 50px));display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(24,15,10,.7);border:1px solid var(--line);border-radius:30px;padding:6px}
 #elev.on{display:flex}
 #elev button{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--card2);font:700 18px var(--f);cursor:pointer;touch-action:none}
@@ -299,7 +311,7 @@ body.aberto #trilha,body.aberto #pilula{opacity:0;pointer-events:none}
 #elev span{font:600 11px var(--f);color:var(--mute)}
 body.aberto #elev,body.leitura #elev{display:none!important}
 #retroImg{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#0c0604;display:block;margin:8px 0}
-body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph) + 6px)}
+body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph) + 56px)}
 #carga{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#3a2213 0%,#1a0e07 55%,#0b0604 100%);transition:opacity .8s;z-index:40;-webkit-user-select:text;user-select:text}
 #carga.fora{opacity:0;pointer-events:none}
 #carga .arco{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,120vw);height:auto;opacity:.55;pointer-events:none}
@@ -343,10 +355,14 @@ body.toque #trilha,body.toque #pilula{left:10px;bottom:auto;top:calc(var(--toph)
 <button class="btn" id="sairLeitura">Sair do modo leitura</button>
 <div id="trilha" hidden><div class="th"><b>Trilha</b><button id="trMin" aria-label="Minimizar a trilha" title="Minimizar">–</button><button id="trX" aria-label="Fechar e parar a trilha" title="Fechar e parar">✕</button></div><div id="trilhaF"></div><small>Toca pelo YouTube. Minimize para continuar ouvindo enquanto anda.</small></div>
 <button id="pilula" aria-label="Trilha">♪ Tocar a trilha?</button>
+<nav id="dock" aria-label="Configurações">
+  <button class="dk" data-a="ctrl" title="Configurações: som, controles e acessibilidade" aria-label="Configurações"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</nav>
 <div id="elev" aria-label="Subir e descer a torre dos lidos"><button id="eSobe" aria-label="Subir">▲</button><span>torre</span><button id="eDesce" aria-label="Descer">▼</button></div>
 <div id="toast" role="status"></div>
 <section id="ficha" aria-live="polite">
   <div id="fichaTxt"></div>
+  <button id="bSin" class="maisSin" hidden>Ler a sinopse completa ▾</button>
   <div class="acoes">
     <button class="btn" id="ant" aria-label="Livro anterior">‹</button>
     <button class="btn" id="bQ" aria-pressed="false">♡<span class="txtl"> Quero ler</span></button>
@@ -385,7 +401,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtN = n => Number(n || 0).toLocaleString('pt-BR');
-const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const toque = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer: fine)').matches);
 if (toque) document.body.classList.add('toque');
 const FONT = '"Helvetica Neue", Helvetica, Arimo, Arial, sans-serif';
@@ -437,6 +453,19 @@ function nota(t, freq, dur, peak, tipo, rev, saida, revNode) {
 }
 const pode = () => Som.ctx && Som.on;
 const sons = {
+  coruja(longe) {   // "hu-huuu": duas notas graves com vibrato e um pouco de sopro
+    if (!pode()) return; const C = Som.ctx, t0 = C.currentTime + .02, vol = .22 * (1 - Math.min(.7, longe || 0)), base = 360 + Math.random() * 60;
+    [[0, .22, 1], [.32, .75, .93]].forEach(([d, dur, f]) => {
+      const t = t0 + d, o = C.createOscillator(), lfo = C.createOscillator(), lg = C.createGain(), g = C.createGain(), lp = C.createBiquadFilter();
+      o.type = 'sine'; o.frequency.setValueAtTime(base * f * 1.04, t); o.frequency.linearRampToValueAtTime(base * f, t + .08); o.frequency.linearRampToValueAtTime(base * f * .9, t + dur);
+      lfo.frequency.value = 6.5; lg.gain.value = base * .012; lfo.connect(lg); lg.connect(o.frequency);
+      lp.type = 'lowpass'; lp.frequency.value = 1100;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .05); g.gain.setValueAtTime(vol, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(lp); lp.connect(g); g.connect(Som.fx); const r = C.createGain(); r.gain.value = .45; g.connect(r); r.connect(Som.rev || Som.fx);
+      o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
+      ruido(t, dur * .8, 'bandpass', base * 2, 600, 2, .025 * (vol / .22), .03);
+    });
+  },
   passo(lado) {
     if (!pode()) return; const t = Som.ctx.currentTime;
     ruido(t, 0.11, 'lowpass', 900 + Math.random() * 300, 380, 0.7, 0.32, 0.004);
@@ -841,6 +870,20 @@ function coruja(cor) {
     if (!p) return; const c = coruja([0x8a6a4a, 0x6b5340, 0x9c8264, 0x5e4a3a][i]); c.position.set(p.x, 3.25, p.z); c.lookAt(0, 3.25, p.z + (i % 2 ? 2 : -2)); scene.add(c); corujas.push(c);
   });
 }
+/* ---------- corujas no poleiro (modelo da Isabelle, assets/coruja.glb) ---------- */
+const corujasM = [];
+if (THREE.GLTFLoader) new THREE.GLTFLoader().load('coruja.glb', g => {
+  const base = g.scene; base.traverse(o => { if (!o.isMesh) return; const v = o.material; o.material = new THREE.MeshToonMaterial({ map: v.map || null, normalMap: v.normalMap || null, gradientMap: grad3 }); if (o.material.map) o.material.map.encoding = THREE.sRGBEncoding; });
+  const bx = new THREE.Box3().setFromObject(base), k = 1.15 / (bx.max.y - bx.min.y);
+  corujas.forEach(c => c.visible = false);   // as do alto saem; agora ficam no chão, ao lado das estantes
+  const livre = (lado, z) => !alas.some(a => a.lado === lado && Math.abs(z - a.zc) < W2 + .6);
+  const acha = (lado, z0) => { for (let d = 0; d < 6; d += .25) for (const z of [z0 - d, z0 + d]) if (livre(lado, z)) return z; return z0; };
+  [[1, -1.6], [-1, (FIM - 1.6) / 2], [1, FIM + 2.2]].forEach(([lado, z0], i) => {
+    const g = new THREE.Group(), m = base.clone(); m.scale.setScalar(k); m.position.y = -bx.min.y * k; g.add(m);
+    g.position.set(lado * (NAVE - .45), 0, acha(lado, z0)); g.lookAt(0, 0, g.position.z + 1.2);
+    g.userData = { modelo: m, rot0: g.rotation.y, t: i * 2.1 }; scene.add(g); corujasM.push(g);
+  });
+});
 /* ---------- o Ancião da biblioteca (modelo 3D original da Isabelle, assets/anciao.glb) ---------- */
 const ANCIAO_ON = !!THREE.GLTFLoader;
 const anciao = new THREE.Group();
@@ -926,14 +969,15 @@ const plataforma = new THREE.Group(); { const d = new THREE.Mesh(new THREE.Cylin
 
 /* ================= movimento e olhar ================= */
 let SIN = null, livroAberto = null, abrindo = false;
-const CT = Object.assign({ sens: 1.5, invX: false, invY: false }, guarda.ler('ctrl', {}));
+const CT = Object.assign({ sens: 1.5, invX: false, invY: false, mov: false, txt: false }, guarda.ler('ctrl', {}));
+if (CT.mov) reduz = true; document.body.classList.toggle('grande', !!CT.txt);
 const est = { alt: 0, talt: 0, x: 0, z: 2, yaw: 0, pitch: -0.04, tyaw: 0, tpitch: -0.04, off: 0, toff: 0, fov: 66, tfov: 66, passo: 0, ultimoPasso: 0, lado: 0, andando: 0 };
 const teclas = new Set();
 const areas = [{ x0: -NAVE + .4, x1: NAVE - .4, z0: FIM + .45, z1: 3.0 }].concat(alas.map(a => ({ x0: a.lado > 0 ? NAVE - .5 : -(NAVE + a.comp - .45), x1: a.lado > 0 ? NAVE + a.comp - .45 : -(NAVE - .5), z0: a.zc - W2 + .42, z1: a.zc + W2 - .42 })));
 const dentro = (x, z) => areas.some(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
 const ZTORRE = FIM + 1.7, ALT_MIN = () => -(rowsLidos - 1) * ROWL;
 function naTorre() { return est.z < ZTORRE && entrou; }
-function mover(dx, dz) { if (ANCIAO_ON && Math.hypot(est.x + dx - anciao.position.x, est.z + dz - anciao.position.z) < .62) return 0; if (est.alt < -0.08 && est.z + dz > est.z) { est.talt = 0; return 0; } const nx = est.x + dx, nz = est.z + dz; if (est.alt < -0.08 && nz >= ZTORRE) return 0; if (dentro(nx, nz)) { est.x = nx; est.z = nz; return 1; } if (dentro(nx, est.z)) { est.x = nx; return 1; } if (dentro(est.x, nz)) { est.z = nz; return 1; } return 0; }
+function mover(dx, dz) { if (corujasM.some(c => Math.hypot(est.x + dx - c.position.x, est.z + dz - c.position.z) < .5)) return 0; if (ANCIAO_ON && Math.hypot(est.x + dx - anciao.position.x, est.z + dz - anciao.position.z) < .62) return 0; if (est.alt < -0.08 && est.z + dz > est.z) { est.talt = 0; return 0; } const nx = est.x + dx, nz = est.z + dz; if (est.alt < -0.08 && nz >= ZTORRE) return 0; if (dentro(nx, nz)) { est.x = nx; est.z = nz; return 1; } if (dentro(nx, est.z)) { est.x = nx; return 1; } if (dentro(est.x, nz)) { est.z = nz; return 1; } return 0; }
 function tamanho() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); tamTinta(); camera.aspect = w / h; est.base = w < 600 ? 72 : 66; if (!est.mexeuFov) est.tfov = est.base; camera.updateProjectionMatrix(); if (mao.userData.base) { const b = mao.userData.base; b.x = Math.min(toque ? .17 : .24, 0.5 * Math.abs(b.z) * Math.tan(est.base * Math.PI / 360) * camera.aspect); } if (livroAberto) setTimeout(posX, 50); }
 addEventListener('resize', tamanho); tamanho();
 
@@ -1014,9 +1058,14 @@ function paginaDir(L, sin) {
   x.fillStyle = '#8a5a22'; x.font = `700 34px ${FONT}`; x.fillText(L.tipo === 'lido' ? 'Da minha estante' : (L.ala || 'Recomendado'), M, y); y += 24;
   x.strokeStyle = 'rgba(138,90,34,.45)'; x.lineWidth = 2; x.beginPath(); x.moveTo(M, y); x.lineTo(W - M, y); x.stroke(); y += 52;
   const fim = L.tipo === 'rec' ? H - 330 : H - 200;
-  x.fillStyle = '#24160d'; x.font = `400 29px ${FONT}`;
-  const ls = quebra(x, sin || 'Sem sinopse no Skoob.', W - 2 * M), lh = 43, max = Math.floor((fim - y) / lh);
-  ls.slice(0, max).forEach((l, i) => { let t = l; if (i === max - 1 && ls.length > max) t = l.replace(/\s*\S*$/, '') + '…'; x.fillText(t, M, y + i * lh); });
+  x.fillStyle = '#24160d';
+  // a letra diminui até caber; se nem assim couber, a ficha oferece a sinopse completa
+  const linhas = fs => { x.font = `400 ${fs}px ${FONT}`; const out = []; String(sin || 'Sem sinopse no Skoob.').split(/\n\s*\n|\n/).forEach((p, i) => { if (i) out.push(''); out.push(...quebra(x, p.trim(), W - 2 * M)); }); return out; };
+  let fs = 29, ls, lh, max;
+  for (fs of [29, 27, 25, 23, 21]) { ls = linhas(fs); lh = Math.round(fs * 1.47); max = Math.floor((fim - y) / lh); if (ls.length <= max) break; }
+  const cortou = ls.length > max; L.cortou = cortou;
+  ls.slice(0, max).forEach((l, i) => { let t = l; if (cortou && i === max - 1) t = l.replace(/\s*\S*$/, '') + '… (continua)'; x.fillText(t, M, y + i * lh); });
+  const bs = $('#bSin'); if (bs && livroAberto === L || bs && !livroAberto) { bs.hidden = !cortou; $('#ficha').classList.remove('sinAberta'); bs.textContent = 'Ler a sinopse completa ▾'; }
   y = fim + 10;
   if (L.tipo === 'rec') {
     x.fillStyle = 'rgba(201,138,30,.14)'; x.fillRect(M - 20, y, W - 2 * M + 40, 190);
@@ -1118,6 +1167,7 @@ async function navegar(dir) {
     N.aberto = A; L.aberto = null; livroAberto = N; abrindo = false;
   });
 }
+$('#bSin').onclick = () => { const on = $('#ficha').classList.toggle('sinAberta'); $('#bSin').textContent = on ? 'Fechar a sinopse ▴' : 'Ler a sinopse completa ▾'; if (on) $('#fichaTxt').scrollTop = 0; };
 $('#fechar').onclick = () => fecharLivro(); $('#xLivro').onclick = () => fecharLivro();
 $('#ant').onclick = () => navegar(-1); $('#prox').onclick = () => navegar(1);
 
@@ -1172,10 +1222,13 @@ const acoes = {
   ajuda: () => abrirJan('jAjuda'), reset: () => abrirJan('jReset'), ctrl: () => abrirCtrl(),
 };
 $('#bandeja').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) acoes[b.dataset.a](); });
+$('#dock').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { sons.clique(); acoes[b.dataset.a](); } });
+$('#cfgSom').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { acoes[b.dataset.a](); if (b.dataset.a === 'trilha') abrirCtrl(); } });
 $('#lIr').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; fecharJan(true); destinos[+b.dataset.d].f(); });
 $('#bIdea').onclick = () => abrirJan('jIdea');
-function abrirCtrl() { $('#sens').value = CT.sens; $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; $('#invX').setAttribute('aria-pressed', String(CT.invX)); $('#invY').setAttribute('aria-pressed', String(CT.invY)); $('#invX').classList.toggle('ouro', CT.invX); $('#invY').classList.toggle('ouro', CT.invY); if (janAtual !== $('#jCtrl')) abrirJan('jCtrl'); }
+function abrirCtrl() { $('#sens').value = CT.sens; $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; $('#invX').setAttribute('aria-pressed', String(CT.invX)); [['#acMov', 'mov'], ['#acTxt', 'txt']].forEach(([id, k]) => { $(id).setAttribute('aria-pressed', String(!!CT[k])); $(id).classList.toggle('ouro', !!CT[k]); }); $('#invY').setAttribute('aria-pressed', String(CT.invY)); $('#invX').classList.toggle('ouro', CT.invX); $('#invY').classList.toggle('ouro', CT.invY); if (janAtual !== $('#jCtrl')) abrirJan('jCtrl'); }
 $('#sens').addEventListener('input', e => { CT.sens = +e.target.value; guarda.por('ctrl', CT); $('#sensV').textContent = CT.sens.toFixed(1).replace('.', ',') + '×'; });
+[['#acMov', 'mov'], ['#acTxt', 'txt']].forEach(([id, k]) => { $(id).onclick = () => { CT[k] = !CT[k]; guarda.por('ctrl', CT); if (k === 'mov') reduz = CT.mov || matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('grande', !!CT.txt); sons.clique(); abrirCtrl(); }; });
 $('#invX').onclick = () => { CT.invX = !CT.invX; guarda.por('ctrl', CT); sons.clique(); abrirCtrl(); };
 $('#invY').onclick = () => { CT.invY = !CT.invY; guarda.por('ctrl', CT); sons.clique(); abrirCtrl(); };
 $('#bQuero').onclick = () => abrirQuero();
@@ -1214,8 +1267,8 @@ let vistaLista = guarda.ler('vista', 'gal');
 $$('#vLista button').forEach(b => b.classList.toggle('on', b.dataset.v === vistaLista));
 $('#vLista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vistaLista = b.dataset.v; guarda.por('vista', vistaLista); $$('#vLista button').forEach(x => x.classList.toggle('on', x === b)); sons.clique(); desenharLista(); });
 const obsCapa = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const im = en.target; obsCapa.unobserve(im); const src = capaSrc(im.dataset.e); if (src) im.src = src; }), { root: null, rootMargin: '300px' }) : null;
-function desenharGaleria(ls) {
-  const ul = $('#lLista'); ul.classList.add('gal');
+function desenharGaleria(ls, alvo) {
+  const ul = alvo || $('#lLista'); ul.classList.add('gal');
   ul.innerHTML = ls.length ? ls.map(L => { const d = L.d, tem = !!CAPAS[d.e], nota = L.tipo === 'lido' ? d.r : d.m;
     return `<li><button class="it" data-i="${livros.indexOf(L)}" title="${esc(d.t)} · ${esc(d.a)}"><i class="fita${L.tipo === 'rec' ? ' rec' : ''}" title="${L.tipo === 'lido' ? 'Lido' : 'Recomendado'}"></i><span class="cp" style="background:${esc(d.c || '#2a1a10')}">${tem ? `<img data-e="${esc(d.e)}" alt="${esc(d.t)}">` : `<b>${esc(d.t)}</b>`}</span><span class="info"><span>${L.tipo === 'lido' ? 'Lido' : 'Rec.'}</span>${nota ? `<span class="st">★ ${String(nota).replace('.', ',')}</span>` : ''}${Quero.tem(d.e) ? '<span>♡</span>' : ''}</span><span class="tt">${esc(d.t)}</span></button></li>`; }).join('') : '<li class="vazio">Nada aqui com esse filtro.</li>';
   ul.querySelectorAll('img[data-e]').forEach(im => { if (obsCapa) obsCapa.observe(im); else im.src = capaSrc(im.dataset.e); });
@@ -1534,7 +1587,7 @@ function guiar(txt) {
   if (!ls.length) { $('#rGuia').textContent = 'Nada bate com tudo isso. Tente tirar um dos pedidos.'; $('#lGuia').innerHTML = ''; return; }
   sons.magia(true);
   $('#rGuia').innerHTML = `Hmm… encontrei ${ls.length} livro${ls.length > 1 ? 's' : ''}${motivo.length ? ' ' + esc(motivo.join(', ')) : ''}${bem ? ', dos mais bem avaliados' : ''}. ${ls.length > 12 ? 'Aqui estão os 12 melhores. ' : ''}Escolha um, e eu levo você até lá.`;
-  $('#lGuia').innerHTML = ls.slice(0, 12).map(x => `<li>${itemHTML(x, x.d.p ? fmtN(x.d.p) + ' págs.' : '')}</li>`).join('');
+  desenharGaleria(ls.slice(0, 12), $('#lGuia')); if (anciao.userData.pronto) anciao.userData.pulo = 1;
 }
 
 /* ---------- busca (título, autor ou ISBN) ---------- */
@@ -1607,7 +1660,7 @@ function loop(now) {
   est.alt += (est.talt - est.alt) * Math.min(1, dt * 5);
   if (quadro % 6 === 0) { const on = naTorre() && !livroAberto; $('#elev').classList.toggle('on', on); $('#eSobe').disabled = est.talt > -0.01; $('#eDesce').disabled = est.talt < ALT_MIN() + 0.01; plataforma.visible = est.alt < -0.05; if (on && !naTorre.avisou) { naTorre.avisou = 1; toast(toque ? 'Use ▲ ▼ para descer a torre e ver os mais antigos' : 'Role o mouse, use ▲ ▼ ou PgDn para descer a torre'); } }
   est.yaw += (est.tyaw - est.yaw) * k; est.pitch += (est.tpitch - est.pitch) * k; est.off += (est.toff - est.off) * Math.min(1, dt * 4); est.fov += (est.tfov - est.fov) * k;
-  const bob = Math.sin(est.passo) * 0.035 * est.andando;
+  const bob = reduz ? 0 : Math.sin(est.passo) * 0.035 * est.andando;
   const avanco = Math.min(1, -est.alt / 0.5), zc = est.z + (Math.min(est.z, FIM - 0.1) - est.z) * avanco;
   plataforma.position.set(est.x, EYE + est.alt - 1.62, zc); plataforma.rotation.y = T * .2;
   if (!livroAberto) { camera.position.set(est.x, EYE + est.alt + Math.abs(bob) * .8, zc); camera.rotation.set(est.pitch, est.yaw + est.off, 0); }
@@ -1626,7 +1679,8 @@ function loop(now) {
     if (anciao.userData.pronto) { const u = anciao.userData; anciao.position.y = Math.sin(Math.min(1, u.pulo) * Math.PI) * .12; if (u.pulo > 0) u.pulo = Math.max(0, u.pulo - dt * 2.2);
       const alvo = Math.atan2(camera.position.x - anciao.position.x, camera.position.z - anciao.position.z), dif = Math.atan2(Math.sin(alvo - anciao.rotation.y), Math.cos(alvo - anciao.rotation.y));
       anciao.rotation.y += dif * Math.min(1, dt * 2.2); anciao.scale.y = 1 + Math.sin(T * 1.5) * .006; u.luzL.material.opacity = .6 + Math.sin(T * 5.3) * .08; }
-    corujas.forEach(c => { const u = c.userData; const pisc = (T + u.t) % 4.5 < .14; u.palp.forEach(p => p.scale.y = pisc ? 1 : .01); u.cab.rotation.y = Math.sin(T * .35 + u.t) * .6; const bate = (T + u.t * 3) % 11 < .8 ? Math.sin(T * 22) * .6 : 0; u.asas[0].rotation.z = -Math.abs(bate); u.asas[1].rotation.z = Math.abs(bate); });
+    corujasM.forEach(c => { const u = c.userData; {  const dd = Math.hypot(camera.position.x - c.position.x, camera.position.z - c.position.z); if (entrou && dd < 3.2 && T - (u.pio || -99) > 11 && !livroAberto) { u.pio = T; sons.coruja(dd / 3.2); } const ag = T - (u.pio || -99); const bal = ag < 1.3 ? Math.sin(ag * 14) * .06 * (1 - ag / 1.3) : 0; u.modelo.rotation.y = Math.sin(T * .3 + u.t) * .35; u.modelo.rotation.z = bal; u.modelo.scale.y = u.modelo.scale.x * (1 + (ag < .9 ? Math.sin(ag * 7) * .03 : 0)); } });
+    corujas.forEach(c => { if (!c.visible) return; const u = c.userData; const pisc = (T + u.t) % 4.5 < .14; u.palp.forEach(p => p.scale.y = pisc ? 1 : .01); u.cab.rotation.y = Math.sin(T * .35 + u.t) * .6; const bate = (T + u.t * 3) % 11 < .8 ? Math.sin(T * 22) * .6 : 0; u.asas[0].rotation.z = -Math.abs(bate); u.asas[1].rotation.z = Math.abs(bate); });
     const p = po.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * .06; if (y > 6) y = 0; p.setY(i, y); } p.needsUpdate = true;
     lanterna.intensity = 1.15 + Math.sin(T * 3.1) * .05 + Math.sin(T * 7.3) * .03;
   }
